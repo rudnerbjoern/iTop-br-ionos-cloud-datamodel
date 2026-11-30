@@ -93,9 +93,12 @@ if (MetaModel::IsValidAttCode('CloudVpnGateway', 'ionos_region')
     throw new RuntimeException('A VPN gateway exposes its location through its Cloud.');
 }
 foreach (['CloudVpnGateway', 'CloudIpsecGateway', 'CloudWireGuardGateway'] as $class) {
-    $fields = MetaModel::FlattenZList(MetaModel::GetZListItems($class, 'details'));
+    $form = MetaModel::GetZListItems($class, 'details');
+    $fields = MetaModel::FlattenZList($form);
+    $moreInfo = $form['col:col1']['fieldset:Virtualization:moreinfo'] ?? [];
+    $endpoint = MetaModel::IsValidAttCode($class, 'public_endpoint_id') ? 'public_endpoint_id' : 'public_endpoint';
     if (MetaModel::IsValidAttCode($class, 'ionos_status') || in_array('ionos_status', $fields, true)
-        || !in_array('ionos_tier', $fields, true)) {
+        || array_diff(['ionos_tier', $endpoint], $moreInfo) || count(array_keys($fields, 'ionos_tier', true)) !== 1) {
         throw new RuntimeException("Unexpected compiled VPN inventory fields on $class.");
     }
 }

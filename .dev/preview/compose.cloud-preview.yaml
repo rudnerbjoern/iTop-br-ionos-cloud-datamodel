@@ -30,3 +30,8 @@ services:
       - *teemip
       - ../iTop-br-ionos-cloud-datamodel/.tmp/cloud-preview/initialize:/initialize-artifacts
       - ../iTop-br-ionos-cloud-datamodel/.dev/preview:/opt/cloud-preview:ro
+volumes:
+  application:
+    name: ${CLOUD_PREVIEW_APPLICATION_VOLUME:-itop33-cloud-preview_application}
+  database:
+    name: ${CLOUD_PREVIEW_DATABASE_VOLUME:-itop33-cloud-preview_database}

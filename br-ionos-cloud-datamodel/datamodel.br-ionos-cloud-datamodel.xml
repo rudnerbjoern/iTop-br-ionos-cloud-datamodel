@@ -75,7 +75,15 @@
       <presentation>
         <details>
           <items>
-            <item id="ionos_tier" _delta="define"><rank>52</rank></item>
+            <item id="col:col1" _delta="must_exist">
+              <items>
+                <item id="fieldset:Virtualization:moreinfo" _delta="must_exist">
+                  <items>
+                    <item id="ionos_tier" _delta="define"><rank>50</rank></item>
+                  </items>
+                </item>
+              </items>
+            </item>
           </items>
         </details>
       </presentation>
@@ -84,7 +92,15 @@
       <presentation>
         <details>
           <items>
-            <item id="ionos_tier" _delta="define"><rank>52</rank></item>
+            <item id="col:col1" _delta="must_exist">
+              <items>
+                <item id="fieldset:Virtualization:moreinfo" _delta="must_exist">
+                  <items>
+                    <item id="ionos_tier" _delta="define"><rank>50</rank></item>
+                  </items>
+                </item>
+              </items>
+            </item>
           </items>
         </details>
       </presentation>
@@ -93,7 +109,15 @@
       <presentation>
         <details>
           <items>
-            <item id="ionos_tier" _delta="define"><rank>52</rank></item>
+            <item id="col:col1" _delta="must_exist">
+              <items>
+                <item id="fieldset:Virtualization:moreinfo" _delta="must_exist">
+                  <items>
+                    <item id="ionos_tier" _delta="define"><rank>50</rank></item>
+                  </items>
+                </item>
+              </items>
+            </item>
           </items>
         </details>
       </presentation>

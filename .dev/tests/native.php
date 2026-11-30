@@ -81,7 +81,9 @@ if ($tier === null || (string) $tier->attributes('xsi', true)->type !== 'Attribu
 }
 foreach (['CloudVpnGateway', 'CloudIpsecGateway', 'CloudWireGuardGateway'] as $class) {
     $gateway = $model->xpath("classes/class[@id='$class']")[0];
-    if (!$gateway->xpath("presentation/details//item[@id='ionos_tier']")
+    $tierInDetails = $gateway->xpath("presentation/details/items/item[@id='col:col1']"
+        . "/items/item[@id='fieldset:Virtualization:moreinfo']/items/item[@id='ionos_tier']");
+    if (count($tierInDetails) !== 1
         || $gateway->xpath("fields/field[@id='ionos_status'] | presentation//item[@id='ionos_status']")) {
         throw new RuntimeException("Unexpected VPN inventory fields on $class.");
     }

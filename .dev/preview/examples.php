@@ -27,6 +27,15 @@ function example(string $class, array $key, array $defaults = []): int
             $row->Set($field, $value);
         }
         $row->DBInsert();
+    } else {
+        foreach (['move2production', 'description'] as $field) {
+            if (isset($defaults[$field]) && (string) $row->Get($field) === '') {
+                $row->Set($field, $defaults[$field]);
+            }
+        }
+        if ($row->IsModified()) {
+            $row->DBUpdate();
+        }
     }
     return (int) $row->GetKey();
 }
@@ -35,15 +44,25 @@ $provider = example('Organization', ['name' => 'IONOS'], ['code' => 'IONOS']);
 $owner = ['org_id' => example('Organization', ['code' => 'CLOUD-DEMO'], ['name' => 'Cloud Preview'])];
 $location = example('Location', ['org_id' => $provider, 'name' => 'de/fra'],
     ['city' => 'Frankfurt am Main', 'country' => 'Germany', 'status' => 'active']);
-$vdc = example('Cloud', ['provider_id' => $provider, 'provider_resource_id' => 'demo-vdc-01'],
-    $owner + ['name' => 'Demo VDC Frankfurt', 'location_id' => $location]);
+$vdc = example('Cloud', ['provider_id' => $provider, 'provider_resource_id' => '99464394-900c-461e-ad4c-3dc5804b4412'],
+    $owner + ['name' => 'Demo VDC Frankfurt', 'move2production' => '2024-03-04',
+        'description' => 'Hosts the Frankfurt application, its gateways and the public and private LANs.', 'location_id' => $location]);
 $cloud = ['cloud_id' => $vdc];
 $front = example('CloudLan', $cloud + ['provider_resource_id' => '3'],
-    $owner + ['name' => 'Frankfurt Public frontend', 'public' => true]);
-$back = example('CloudLan', $cloud + ['provider_resource_id' => '7'], $owner + ['name' => 'Frankfurt Transit LAN 7']);
-$nat = example('CloudNatGateway', $cloud + ['provider_resource_id' => 'demo-nat-01'], $owner + ['name' => 'Demo NAT Gateway']);
-$balancer = example('CloudNetworkLoadBalancer', $cloud + ['provider_resource_id' => 'demo-gh3-nlb-01'],
-    $owner + ['name' => 'GH-3 Demo Network Load Balancer', 'listener_lan_id' => $front, 'backend_lan_id' => $back]);
+    $owner + ['name' => 'Frankfurt Public frontend', 'move2production' => '2024-03-05',
+        'description' => 'Public listener LAN for incoming traffic to the Frankfurt network load balancer.', 'public' => true, 'status' => 'production']);
+$back = example('CloudLan', $cloud + ['provider_resource_id' => '7'], $owner + ['name' => 'Frankfurt Transit LAN 7', 'move2production' => '2024-03-06',
+        'description' => 'Private transit LAN shared by the NAT gateway, the load balancer backend and the IPsec gateway.', 'status' => 'production']);
+example('CloudLan', $cloud + ['provider_resource_id' => '80'], $owner + ['name' => 'Frankfurt Planned LAN', 'move2production' => '2027-03-01',
+        'description' => 'Reserved for a second application tier. The production date is the planned cutover.']);
+example('CloudLan', $cloud + ['provider_resource_id' => '81'],
+    $owner + ['name' => 'Frankfurt Retired LAN', 'move2production' => '2024-03-07',
+        'description' => 'Former staging LAN, retired after the application moved to the private transit LAN.', 'public' => false, 'status' => 'obsolete']);
+$nat = example('CloudNatGateway', $cloud + ['provider_resource_id' => '82778f8b-7a74-46b6-aaf4-1dc5f2753e96'], $owner + ['name' => 'Demo NAT Gateway', 'move2production' => '2024-03-11',
+        'description' => 'Provides outbound IPv4 connectivity for workloads on the private transit LAN.']);
+$balancer = example('CloudNetworkLoadBalancer', $cloud + ['provider_resource_id' => '0edf1f9a-7338-4fc4-8c1e-a3dea7631760'],
+    $owner + ['name' => 'GH-3 Demo Network Load Balancer', 'move2production' => '2024-03-14',
+        'description' => 'Accepts connections on the public frontend LAN and forwards them to the private backend LAN.', 'listener_lan_id' => $front, 'backend_lan_id' => $back]);
 $block = example('IPv4Block', $owner + ['name' => 'Demo public egress block'],
     ['firstip' => '203.0.113.0', 'lastip' => '203.0.113.255']);
 $subnet = example('IPv4Subnet', ['block_id' => $block, 'ip' => '203.0.113.0'],
@@ -64,16 +83,33 @@ example('CloudNatGatewayLanAddress', ['attachment_id' => $attachment, 'ipaddress
 example('CloudNetworkLoadBalancerListenerAddress', ['load_balancer_id' => $balancer, 'ipaddress_id' => $ip]);
 $backendIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.20'], $owner);
 example('lnkCloudToIPObject', $cloud + ['ipobject_id' => $transitSubnet]);
-$ipsec = example('CloudIpsecGateway', $cloud + ['provider_resource_id' => 'demo-gh5-ipsec'],
-    $owner + ['name' => 'Demo GH-5 IPsec', 'ionos_tier' => 'STANDARD', 'ike_version' => 'IKEv2', 'public_endpoint_id' => $ip]);
+$ipsec = example('CloudIpsecGateway', $cloud + ['provider_resource_id' => 'bbc5101f-11cb-4fa2-a9a3-2faea98b77ca'],
+    $owner + ['name' => 'Demo GH-5 IPsec', 'move2production' => '2024-04-08',
+        'description' => 'Connects the branch office network to the Frankfurt transit LAN over IPsec.', 'ionos_tier' => 'STANDARD', 'ike_version' => 'IKEv2', 'public_endpoint_id' => $ip]);
 $vpnLan = example('CloudVpnGatewayLan', ['vpn_gateway_id' => $ipsec, 'cloud_lan_id' => $back]);
 $vpnIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.30'], $owner);
 example('CloudVpnGatewayLanAddress', ['attachment_id' => $vpnLan, 'ipaddress_id' => $vpnIp], ['prefix_length' => 24]);
-$wireguard = example('CloudWireGuardGateway', $cloud + ['provider_resource_id' => 'demo-vpn-wireguard'],
-    $owner + ['name' => 'Frankfurt Demo WireGuard', 'ionos_tier' => 'STANDARD_HA', 'listen_port' => 51820, 'public_endpoint_id' => $ip]);
+$wireguard = example('CloudWireGuardGateway', $cloud + ['provider_resource_id' => '91af3980-6c79-493a-abce-deaa717d4b9e'],
+    $owner + ['name' => 'Frankfurt Demo WireGuard', 'move2production' => '2024-04-15',
+        'description' => 'Provides a WireGuard endpoint for remote access to the Frankfurt environment.', 'ionos_tier' => 'STANDARD_HA', 'listen_port' => 51820, 'public_endpoint_id' => $ip]);
 $interfaceIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.31'], $owner);
 example('CloudVpnGatewayInterfaceAddress', ['vpn_gateway_id' => $wireguard, 'ipaddress_id' => $interfaceIp], ['prefix_length' => 24]);
 example('CloudNetworkLoadBalancerBackendAddress', ['load_balancer_id' => $balancer, 'ipaddress_id' => $backendIp], ['prefix_length' => 24]);
-example('VirtualMachine', ['virtualhost_id' => $vdc, 'provider_resource_id' => '00000000-0000-4000-8000-000000000010'],
-    $owner + ['name' => 'Frankfurt Demo VM', 'ionos_server_type' => 'ENTERPRISE']);
+example('VirtualMachine', ['virtualhost_id' => $vdc, 'provider_resource_id' => '40f853d7-e6d2-4f80-ae49-843e5f5fe8d5'],
+    $owner + ['name' => 'Frankfurt Demo VM', 'move2production' => '2024-03-12',
+        'description' => 'Runs the application service in the Frankfurt virtual datacenter.', 'ionos_server_type' => 'ENTERPRISE']);
+// Shared operational context for the Frankfurt network examples.
+$team = example('Team', $owner + ['name' => 'Frankfurt Demo Network Operations']);
+$document = example('DocumentWeb', $owner + ['name' => 'Frankfurt Demo Network Runbook'],
+    ['description' => 'Operating instructions for the Frankfurt LANs, gateways and load balancer.', 'url' => 'https://example.org/frankfurt-network-runbook']);
+$application = example('ApplicationSolution', $owner + ['name' => 'Frankfurt Demo Application'], ['move2production' => '2024-03-18',
+        'description' => 'Application service hosted in Frankfurt and reached through the public load balancer.']);
+$group = example('Group', $owner + ['name' => 'Frankfurt Demo Network'],
+    ['description' => 'Groups the Frankfurt network resources maintained by the network operations team.', 'status' => 'production']);
+foreach ([$back, $nat, $balancer, $ipsec, $wireguard] as $ci) {
+    example('lnkContactToFunctionalCI', ['functionalci_id' => $ci, 'contact_id' => $team]);
+    example('lnkDocumentToFunctionalCI', ['functionalci_id' => $ci, 'document_id' => $document]);
+    example('lnkApplicationSolutionToFunctionalCI', ['functionalci_id' => $ci, 'applicationsolution_id' => $application]);
+    example('lnkGroupToCI', ['ci_id' => $ci, 'group_id' => $group]);
+}
 echo "Cloud, VM, LAN, gateway, load balancer and IP address examples are available.\n";
