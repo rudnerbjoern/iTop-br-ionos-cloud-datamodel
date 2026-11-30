@@ -79,23 +79,43 @@ function sampleKeys(): array
     return [$providerId, $ids];
 }
 
-foreach (['CloudNatGateway', 'CloudNatGatewayLan', 'CloudNatGatewayLanAddress', 'CloudNatGatewayPublicAddress'] as $class) {
-    $manual = MetaModel::NewObject($class);
-    if ((string) $manual->Get('ionos_source_key') !== '') {
-        throw new RuntimeException("A new $class must begin without an IONOS source.");
-    }
-    if (str_ends_with($class, 'Address')) {
-        if ($manual->Get('ionos_synced_ip_id') !== null) {
-            throw new RuntimeException("An unlinked $class must begin with a null IPAM marker.");
-        }
-        $manual->Set('ionos_synced_ip_id', 0);
-        if ($manual->Get('ionos_synced_ip_id') !== 0) {
-            throw new RuntimeException("The IPAM marker must preserve zero as an integer.");
-        }
+foreach (['CloudNatGateway', 'CloudNatGatewayLan', 'CloudNatGatewayLanAddress', 'CloudNatGatewayPublicAddress',
+    'CloudNetworkLoadBalancer', 'CloudNetworkLoadBalancerListenerAddress', 'CloudNetworkLoadBalancerBackendAddress',
+    'CloudVpnGateway', 'CloudVpnGatewayLan', 'CloudVpnGatewayLanAddress', 'CloudVpnGatewayInterfaceAddress'] as $class) {
+    if (!MetaModel::IsValidClass($class) || MetaModel::IsValidAttCode($class, 'ionos_source_key')
+        || MetaModel::IsValidAttCode($class, 'ionos_synced_ip_id')) {
+        throw new RuntimeException("Expected $class with synchronization metadata held on the native replica.");
     }
 }
 
+if (MetaModel::IsValidAttCode('CloudVpnGateway', 'ionos_region')
+    || in_array('ionos_region', MetaModel::FlattenZList(MetaModel::GetZListItems('CloudVpnGateway', 'details')), true)) {
+    throw new RuntimeException('A VPN gateway exposes its location through its Cloud.');
+}
+foreach (['CloudVpnGateway', 'CloudIpsecGateway', 'CloudWireGuardGateway'] as $class) {
+    $fields = MetaModel::FlattenZList(MetaModel::GetZListItems($class, 'details'));
+    if (MetaModel::IsValidAttCode($class, 'ionos_status') || in_array('ionos_status', $fields, true)
+        || !in_array('ionos_tier', $fields, true)) {
+        throw new RuntimeException("Unexpected compiled VPN inventory fields on $class.");
+    }
+}
 [$providerId, $locationIds] = sampleKeys();
+$vm = MetaModel::NewObject('VirtualMachine');
+$vmDetails = MetaModel::FlattenZList(MetaModel::GetZListItems('VirtualMachine', 'details'));
+if (MetaModel::IsValidAttCode('VirtualMachine', 'ionos_source_key') || in_array('ionos_source_key', $vmDetails, true)) {
+    throw new RuntimeException('A native VM must not declare a collector ownership field.');
+}
+if (MetaModel::IsValidAttCode('VirtualMachine', 'ionos_vdc_id')) {
+    throw new RuntimeException('The linked Cloud holds the virtual datacenter ID.');
+}
+if (MetaModel::IsValidAttCode('VirtualMachine', 'ionos_server_id') || in_array('ionos_server_id', $vmDetails, true)) {
+    throw new RuntimeException('The compiled VM must expose a single neutral provider resource ID.');
+}
+foreach (['provider_resource_id', 'ionos_server_type'] as $code) {
+    if ((string) $vm->Get($code) !== '' || !in_array($code, $vmDetails, true)) {
+        throw new RuntimeException("Native VM reservations must expose a blank $code field.");
+    }
+}
 $details = MetaModel::FlattenZList(MetaModel::GetZListItems('Cloud', 'details'));
 if (!in_array('ionos_sec_auth_protection', $details, true)) {
     throw new RuntimeException('The Cloud details must include IONOS access protection.');
@@ -143,4 +163,4 @@ if (!$loader->EndSession(true) || $loader->GetCountCreated() !== 0
     || (int) MetaModel::GetObject('Location', $otherBerlin->GetKey())->Get('org_id') !== (int) $otherProvider->GetKey()) {
     throw new RuntimeException('Native key reconciliation failed to preserve existing records.');
 }
-echo "Optional provider samples, ownership and repeat import with native reconciliation passed.\n";
+echo "Optional provider samples and repeat import with native reconciliation passed.\n";

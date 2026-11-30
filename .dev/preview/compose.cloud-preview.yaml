@@ -1,0 +1,32 @@
+services:
+  web:
+    ports: !override
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - &root ../iTop-br-ionos-cloud-datamodel/.tmp/cloud-preview/mounts:/var/www/html/extensions:ro
+      - &cloud
+        type: bind
+        source: ../iTop-br-cloud-datamodel/br-cloud-datamodel
+        target: /var/www/html/extensions/br-cloud-datamodel/br-cloud-datamodel
+        read_only: true
+      - &bridge
+        type: bind
+        source: ../iTop-br-cloud-datamodel/br-cloud-datamodel-bridge-for-teemip
+        target: /var/www/html/extensions/br-cloud-datamodel/br-cloud-datamodel-bridge-for-teemip
+        read_only: true
+      - &ionos
+        type: bind
+        source: ../iTop-br-ionos-cloud-datamodel/br-ionos-cloud-datamodel
+        target: /var/www/html/extensions/br-ionos-cloud-datamodel/br-ionos-cloud-datamodel
+        read_only: true
+      - &teemip ./extensions/teemip-core-ip-mgmt:/var/www/html/extensions/teemip-core-ip-mgmt:ro
+  install:
+    entrypoint: ["php", "/opt/cloud-preview/install.php"]
+    volumes:
+      - *root
+      - *cloud
+      - *bridge
+      - *ionos
+      - *teemip
+      - ../iTop-br-ionos-cloud-datamodel/.tmp/cloud-preview/initialize:/initialize-artifacts
+      - ../iTop-br-ionos-cloud-datamodel/.dev/preview:/opt/cloud-preview:ro

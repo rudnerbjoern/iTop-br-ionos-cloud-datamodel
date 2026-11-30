@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+require '/var/www/html/approot.inc.php';
+require_once APPROOT.'application/utils.inc.php';
+require_once APPROOT.'setup/runtimeenv.class.inc.php';
+
+$configFile = utils::GetConfigFilePath('production');
+$config = new Config($configFile);
+if ($config->Get('db_name') !== 'itop_cloud_preview' || $config->Get('app_root_url') !== 'http://localhost:8081/') {
+    throw new RuntimeException('Unexpected preview installation.');
+}
+$map = iTopExtensionsMap::GetExtensionsMap('production');
+$installed = ModuleInstallationRepository::GetInstance()->ReadComputeInstalledModules($config);
+unset($installed[ROOT_MODULE], $installed[DATAMODEL_MODULE]);
+$required = ['br-cloud-datamodel', 'br-cloud-datamodel-bridge-for-teemip', 'br-ionos-cloud-datamodel',
+    'teemip-ip-mgmt', 'teemip-ipv6-mgmt'];
+if ($missing = array_diff($required, array_keys($installed))) {
+    throw new RuntimeException('Missing preview modules: '.implode(', ', $missing));
+}
+$versions = [];
+foreach ((new ModelFactory($map->GetScannedModulesRootDirs()))->FindModules() as $module) {
+    $versions[$module->GetName()] = $module->GetVersion();
+}
+$upgrade = false;
+foreach ($installed as $name => $info) {
+    if (!isset($versions[$name]) || version_compare($versions[$name], $info['version'], '<')) {
+        throw new RuntimeException("Missing source or downgrade for $name.");
+    }
+    $upgrade = $upgrade || $versions[$name] !== $info['version'];
+}
+$choices = $map->GetChoicesFromDatabase($config);
+foreach ($map->GetAllExtensions() as $extension) {
+    if (str_starts_with($extension->sSourceDir, APPROOT.'extensions/')
+        && array_intersect_key($extension->aModuleVersion, $installed)) {
+        $choices[] = $extension->sCode;
+    }
+}
+$choices = array_unique($choices);
+if (!$upgrade) {
+    // A checkout can change the XML while retaining the installed module version.
+    $runtime = new RunTimeEnvironment('production');
+    $runtime->DoCompile($choices, [], array_keys($installed), false);
+    $runtime->InitDataModel($config);
+    MetaModel::DBCreate();
+    echo "Preview model compiled.\n";
+    exit(0);
+}
+
+$setup = APPROOT.'setup/unattended-install/';
+$params = simplexml_load_file($setup.'xml_setup/upgrade.xml');
+unset($params->selected_modules, $params->selected_extensions);
+foreach (['selected_modules' => array_keys($installed), 'selected_extensions' => $choices] as $key => $items) {
+    $list = $params->addChild($key);
+    $list->addAttribute('type', 'array');
+    foreach ($items as $item) {
+        $list->addChild('item', $item);
+    }
+}
+$params->optional_steps->{'log-parameters'} = '0';
+$params->sample_data = '0';
+$params->previous_configuration_file = $configFile;
+$file = tempnam('/initialize-artifacts', 'upgrade-params-');
+$log = tempnam('/initialize-artifacts', 'upgrade-log-');
+$mode = fileperms($configFile) & 0777;
+try {
+    if (!$params->asXML($file) || !chmod($configFile, $mode | 0200)) {
+        throw new RuntimeException('Cannot prepare unattended preview upgrade.');
+    }
+    $child = proc_open([PHP_BINARY, $setup.'unattended-install.php', '--param-file='.$file, '--use_itop_config'],
+        [0 => ['file', '/dev/null', 'r'], 1 => ['file', $log, 'w'], 2 => ['redirect', 1]], $pipes, APPROOT);
+    if (!is_resource($child) || proc_close($child) !== 0) {
+        throw new RuntimeException('Upgrade failed. Inspect .tmp/cloud-preview/initialize/'.basename($log));
+    }
+} finally {
+    chmod($configFile, $mode);
+    if (is_file($configFile.'.backup')) {
+        chmod($configFile.'.backup', $mode);
+    }
+    unlink($file);
+}
