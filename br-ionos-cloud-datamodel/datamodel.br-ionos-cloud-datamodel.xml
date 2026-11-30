@@ -33,18 +33,6 @@
     </class>
     <class id="VirtualMachine" _delta="must_exist">
       <fields>
-        <field id="ionos_server_id" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_server_id</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-        <field id="ionos_vdc_id" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_vdc_id</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-        <field id="ionos_source_key" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_source_key</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
         <field id="ionos_server_type" xsi:type="AttributeString" _delta="define">
           <sql>ionos_server_type</sql>
           <is_null_allowed>true</is_null_allowed>
@@ -59,9 +47,6 @@
                   <rank>40</rank>
                   <items>
                     <item id="ionos_server_type"><rank>10</rank></item>
-                    <item id="ionos_server_id"><rank>20</rank></item>
-                    <item id="ionos_vdc_id"><rank>30</rank></item>
-                    <item id="ionos_source_key"><rank>40</rank></item>
                   </items>
                 </item>
               </items>
@@ -70,142 +55,48 @@
         </details>
       </presentation>
     </class>
-    <class id="CloudNatGateway" _delta="must_exist">
-      <fields>
-        <field id="ionos_source_key" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_source_key</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-      </fields>
-    </class>
-    <class id="CloudNatGatewayLan" _delta="must_exist">
-      <fields>
-        <field id="ionos_source_key" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_source_key</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-      </fields>
-    </class>
-    <class id="CloudNatGatewayLanAddress" _delta="must_exist">
-      <fields>
-        <field id="ionos_source_key" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_source_key</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-        <field id="ionos_synced_ip_id" xsi:type="AttributeInteger" _delta="define">
-          <sql>ionos_synced_ip_id</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-      </fields>
-    </class>
-    <class id="CloudNatGatewayPublicAddress" _delta="must_exist">
-      <fields>
-        <field id="ionos_source_key" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_source_key</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-        <field id="ionos_synced_ip_id" xsi:type="AttributeInteger" _delta="define">
-          <sql>ionos_synced_ip_id</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-      </fields>
-    </class>
     <class id="CloudVpnGateway" _delta="must_exist">
       <fields>
-        <field id="ionos_source_key" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_source_key</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-        <field id="ionos_region" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_region</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-        <field id="ionos_tier" xsi:type="AttributeString" _delta="define">
+        <field id="ionos_tier" xsi:type="AttributeEnum" _delta="define">
+          <sort_type>rank</sort_type>
+          <values>
+            <value id="STANDARD"><code>STANDARD</code><rank>10</rank></value>
+            <value id="STANDARD_HA"><code>STANDARD_HA</code><rank>20</rank></value>
+            <value id="ENHANCED"><code>ENHANCED</code><rank>30</rank></value>
+            <value id="ENHANCED_HA"><code>ENHANCED_HA</code><rank>40</rank></value>
+            <value id="PREMIUM"><code>PREMIUM</code><rank>50</rank></value>
+            <value id="PREMIUM_HA"><code>PREMIUM_HA</code><rank>60</rank></value>
+          </values>
           <sql>ionos_tier</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-        <field id="ionos_status" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_status</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-        <field id="ionos_synced_ip_id" xsi:type="AttributeInteger" _delta="define">
-          <sql>ionos_synced_ip_id</sql>
+          <default_value/>
           <is_null_allowed>true</is_null_allowed>
         </field>
       </fields>
       <presentation>
         <details>
           <items>
-            <item id="ionos_region" _delta="define"><rank>51</rank></item>
             <item id="ionos_tier" _delta="define"><rank>52</rank></item>
-            <item id="ionos_status" _delta="define"><rank>53</rank></item>
           </items>
         </details>
       </presentation>
     </class>
-    <class id="CloudVpnGatewayLan" _delta="must_exist">
-      <fields>
-        <field id="ionos_source_key" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_source_key</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-      </fields>
+    <class id="CloudIpsecGateway" _delta="must_exist">
+      <presentation>
+        <details>
+          <items>
+            <item id="ionos_tier" _delta="define"><rank>52</rank></item>
+          </items>
+        </details>
+      </presentation>
     </class>
-    <class id="CloudVpnGatewayLanAddress" _delta="must_exist">
-      <fields>
-        <field id="ionos_source_key" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_source_key</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-        <field id="ionos_synced_ip_id" xsi:type="AttributeInteger" _delta="define">
-          <sql>ionos_synced_ip_id</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-      </fields>
-    </class>
-    <class id="CloudVpnGatewayInterfaceAddress" _delta="must_exist">
-      <fields>
-        <field id="ionos_source_key" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_source_key</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-        <field id="ionos_synced_ip_id" xsi:type="AttributeInteger" _delta="define">
-          <sql>ionos_synced_ip_id</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-      </fields>
-    </class>
-    <class id="CloudNetworkLoadBalancer" _delta="must_exist">
-      <fields>
-        <field id="ionos_source_key" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_source_key</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-      </fields>
-    </class>
-    <class id="CloudNetworkLoadBalancerListenerAddress" _delta="must_exist">
-      <fields>
-        <field id="ionos_source_key" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_source_key</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-        <field id="ionos_synced_ip_id" xsi:type="AttributeInteger" _delta="define">
-          <sql>ionos_synced_ip_id</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-      </fields>
-    </class>
-    <class id="CloudNetworkLoadBalancerBackendAddress" _delta="must_exist">
-      <fields>
-        <field id="ionos_source_key" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_source_key</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-        <field id="ionos_synced_ip_id" xsi:type="AttributeInteger" _delta="define">
-          <sql>ionos_synced_ip_id</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-      </fields>
+    <class id="CloudWireGuardGateway" _delta="must_exist">
+      <presentation>
+        <details>
+          <items>
+            <item id="ionos_tier" _delta="define"><rank>52</rank></item>
+          </items>
+        </details>
+      </presentation>
     </class>
   </classes>
 </itop_design>

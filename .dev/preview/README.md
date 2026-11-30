@@ -1,0 +1,24 @@
+# Local Cloud acceptance instance
+
+Run this command from the IONOS data model repository in PowerShell 7.4 or later
+with Docker Desktop running in Linux container mode.
+
+```powershell
+.\.dev\preview\Start-CloudPreview.ps1
+```
+
+Keep the prepared `itop-development-3-3` and `iTop-br-cloud-datamodel`
+checkouts alongside `iTop-br-ionos-cloud-datamodel`. The development checkout
+supplies the Compose runtime, the unpacked iTop distribution under `itop/web`,
+the installation profile and `extensions/teemip-core-ip-mgmt`.
+The script mounts the Cloud modules from both model working trees read-only.
+
+Open <http://localhost:8081/>. Administrator credentials and setup artifacts
+live under the IONOS checkout in the Git-ignored `.tmp/cloud-preview/`
+directory. On an existing preview, the first run copies the previous local
+`.env` from the development checkout and reuses the dedicated Docker volumes.
+On a fresh installation it creates the credentials in the IONOS checkout.
+
+Run the same command after a model change to compile the model, refresh Apache
+and add missing examples. The Frankfurt VDC includes a VM, LANs, gateways and
+a network load balancer with a public TeemIP listener and a private backend address.

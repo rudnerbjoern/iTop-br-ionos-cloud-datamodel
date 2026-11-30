@@ -22,29 +22,27 @@ additional authentication. It defaults to **Unknown**.
 
 ## IONOS virtual machines
 
-The IONOS section of native `VirtualMachine` details displays the server
-type, provider server and datacenter IDs, and collector source. The provider
-IDs and source identify a server across renames. The native virtual host
-links the VM to its Cloud, and the native CPU and RAM fields hold reported
-core count and memory in MB. A manually created reservation starts with
-empty IONOS fields.
+The neutral `VirtualMachine.provider_resource_id` holds the IONOS server UUID.
+The IONOS section of the VM shows its server type. The linked Cloud holds the
+virtual datacenter UUID in its own `provider_resource_id`. Native CPU and RAM
+fields show the reported core count and memory in MB. A manual reservation can
+leave the provider ID and server type empty. iTop tracks the import on its replica.
 
-## Network inventory ownership
+## NAT gateways and network load balancers
 
-The collector records its source in `ionos_source_key` when creating gateways,
-LAN attachments, network load balancers and their address assignments. The
-address classes also carry `ionos_synced_ip_id`, the iTop key of the last IPAM address
-linked by the collector. A null or zero value indicates that it has no such
-address on record. The collector uses these fields to distinguish its own
-changes from manual assignments. They are omitted from the standard forms.
-Both fields are available without TeemIP so the add-on can be installed on
-either model variant.
+NAT gateways, their LAN attachments, network load balancers and their address
+assignments use the neutral Cloud classes and the optional TeemIP bridge.
+iTop tracks each imported record through its synchronization replica.
 
-VPN gateways record the IONOS region, tier and reported provisioning status.
-The regional protocol list and configured organization, provider and contract
-identify their source namespace. The gateway's public endpoint also carries
-`ionos_synced_ip_id` so the collector can preserve manual changes to the
-TeemIP reference.
+## VPN gateways
+
+The collector synchronizes the IONOS service tier of VPN gateways.
+Open the gateway's Cloud to view its native iTop location.
+The Cloud and IONOS gateway ID identify the gateway across both classes.
+`CloudIpsecGateway` records the IKE version. `CloudWireGuardGateway` records
+the listen port and links its interface addresses.
+iTop tracks the gateway, LAN attachments, LAN addresses and interface
+addresses through the replicas of their respective synchronization sources.
 
 ## Optional provider and location samples
 
