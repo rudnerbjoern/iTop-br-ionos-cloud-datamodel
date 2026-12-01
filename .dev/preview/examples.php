@@ -95,9 +95,11 @@ $wireguard = example('CloudWireGuardGateway', $cloud + ['provider_resource_id' =
 $interfaceIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.31'], $owner);
 example('CloudVpnGatewayInterfaceAddress', ['vpn_gateway_id' => $wireguard, 'ipaddress_id' => $interfaceIp], ['prefix_length' => 24]);
 example('CloudNetworkLoadBalancerBackendAddress', ['load_balancer_id' => $balancer, 'ipaddress_id' => $backendIp], ['prefix_length' => 24]);
-example('VirtualMachine', ['virtualhost_id' => $vdc, 'provider_resource_id' => '40f853d7-e6d2-4f80-ae49-843e5f5fe8d5'],
+$vm = example('VirtualMachine', ['virtualhost_id' => $vdc, 'provider_resource_id' => '40f853d7-e6d2-4f80-ae49-843e5f5fe8d5'],
     $owner + ['name' => 'Frankfurt Demo VM', 'move2production' => '2024-03-12',
         'description' => 'Runs the application service in the Frankfurt virtual datacenter.', 'ionos_server_type' => 'ENTERPRISE']);
+example('LogicalInterface', ['virtualmachine_id' => $vm, 'provider_resource_id' => 'f71c04b8-8ee8-48df-a1e6-b821504e31dc'],
+    ['name' => 'Frankfurt Demo VM transit NIC', 'macaddress' => '02:00:5e:10:07:01', 'cloud_lan_id' => $back]);
 // Shared operational context for the Frankfurt network examples.
 $team = example('Team', $owner + ['name' => 'Frankfurt Demo Network Operations']);
 $document = example('DocumentWeb', $owner + ['name' => 'Frankfurt Demo Network Runbook'],
