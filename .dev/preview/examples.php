@@ -28,9 +28,20 @@ function example(string $class, array $key, array $defaults = []): int
         }
         $row->DBInsert();
     } else {
-        foreach (['move2production', 'description', 'hostname'] as $field) {
-            if (isset($defaults[$field]) && (string) $row->Get($field) === '') {
+        foreach (['move2production', 'description', 'hostname', 'dns_name', 'cloud_lan_id', 'ipaddress_id', 'ionos_database_version', 'ionos_instance_count'] as $field) {
+            if (isset($defaults[$field]) && MetaModel::GetAttributeDef($class, $field)->IsNull($row->Get($field))) {
                 $row->Set($field, $defaults[$field]);
+            }
+        }
+        if ($class === 'DBServer') {
+            if ($defaults['name'] === 'MariaDB' && $row->Get('name') === 'Frankfurt Demo MariaDB') {
+                $row->Set('name', 'MariaDB');
+            }
+            if ($row->Get('name') === $defaults['name']) {
+                if (MetaModel::GetAttributeDef('DBServer', 'status')->IsNull($row->Get('status'))) {
+                    $row->Set('status', $defaults['status']);
+                }
+                $row->Set('software_id', $defaults['software_id']);
             }
         }
         if ($row->IsModified()) {
@@ -78,8 +89,52 @@ $transitBlock = example('IPv4Block', $owner + ['name' => 'Demo NAT transit block
     ['firstip' => '10.77.7.0', 'lastip' => '10.77.7.255']);
 $transitSubnet = example('IPv4Subnet', ['block_id' => $transitBlock, 'ip' => '10.77.7.0'],
     $owner + ['name' => 'Demo NAT transit subnet', 'mask' => '255.255.255.0']);
+// Use the same synthetic service as the neutral database, engine and LAN example.
+$mariaDbIp = example('IPv4Address', $owner + ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.44']);
+$mariaDb = example('CloudDatabaseService', $owner + [
+    'provider_id' => $provider, 'engine' => 'MariaDB', 'provider_resource_id' => 'f22b69e6-550f-4d4e-9fd8-ecd78d504dd7',
+], [
+    'name' => 'Frankfurt Demo Managed Database', 'location_id' => $location, 'status' => 'production',
+    'move2production' => '2025-02-04', 'description' => 'Managed database service for the Frankfurt demo ordering application.',
+    'cloud_lan_id' => $back, 'ipaddress_id' => $mariaDbIp,
+    'dns_name' => 'orders.mariadb.de-fra.example.org', 'ionos_database_version' => '11.4', 'ionos_instance_count' => 3,
+]);
+$mariaDbSoftware = example('Software', ['name' => 'MariaDB', 'version' => '11.4', 'vendor' => 'MariaDB', 'type' => 'DBServer']);
+$mariaDbServer = example('DBServer', $owner + ['system_id' => $mariaDb], [
+    'name' => 'MariaDB', 'status' => 'active', 'software_id' => $mariaDbSoftware, 'move2production' => '2025-02-04',
+    'description' => 'Database engine hosted on the managed service.',
+]);
+$initialDatabase = example('DatabaseSchema', ['dbserver_id' => $mariaDbServer, 'name' => 'initial_orders'], $owner + [
+    'move2production' => '2025-02-04', 'description' => 'Initial database reported when the MariaDB cluster was provisioned.',
+]);
+echo "MariaDB: CloudDatabaseService $mariaDb, DBServer $mariaDbServer, initial DatabaseSchema $initialDatabase.\n";
+$pgSoftware = example('Software', [
+    'name' => 'PostgreSQL', 'version' => '16', 'vendor' => 'PostgreSQL Global Development Group', 'type' => 'DBServer',
+]);
+// Both regional PostgreSQL clusters report the same provisioned database name.
+foreach ([
+    ['26077ff0-0cd1-4e8d-a227-13bd3e80af2b', 'Orders', '10.77.7.60'],
+    ['86524e45-e30f-48e1-a0f6-67155458625e', 'Reporting', '10.77.7.61'],
+] as [$uuid, $workload, $host]) {
+    $ipAddress = example('IPv4Address', $owner + ['subnet_id' => $transitSubnet, 'ip' => $host]);
+    $service = example('CloudDatabaseService', $owner + [
+        'provider_id' => $provider, 'engine' => 'PostgreSQL', 'provider_resource_id' => $uuid,
+    ], [
+        'name' => "Frankfurt Demo PostgreSQL $workload", 'location_id' => $location, 'status' => 'production',
+        'move2production' => '2025-03-03', 'description' => "Managed PostgreSQL cluster for $workload.",
+        'cloud_lan_id' => $back, 'ipaddress_id' => $ipAddress,
+        'ionos_database_version' => '16', 'ionos_instance_count' => 2,
+    ]);
+    $engine = example('DBServer', $owner + ['system_id' => $service], [
+        'name' => 'PostgreSQL', 'status' => 'active', 'software_id' => $pgSoftware,
+        'move2production' => '2025-03-03', 'description' => "PostgreSQL engine for $workload.",
+    ]);
+    $schema = example('DatabaseSchema', $owner + ['dbserver_id' => $engine, 'name' => 'erp'],
+        ['move2production' => '2025-03-03', 'description' => "Database named in the provisioning credentials for $workload."]);
+    echo "PostgreSQL $workload: CloudDatabaseService $service, DBServer $engine, DatabaseSchema $schema.\n";
+}
 $transitIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.10'], $owner);
-example('CloudNatGatewayLanAddress', ['attachment_id' => $attachment, 'ipaddress_id' => $transitIp], ['prefix_length' => 24]);
+example('CloudNatGatewayLanAddress', ['attachment_id' => $attachment, 'ipaddress_id' => $transitIp]);
 example('CloudNetworkLoadBalancerListenerAddress', ['load_balancer_id' => $balancer, 'ipaddress_id' => $ip]);
 $backendIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.20'], $owner);
 example('lnkCloudToIPObject', $cloud + ['ipobject_id' => $transitSubnet]);
@@ -88,13 +143,13 @@ $ipsec = example('CloudIpsecGateway', $cloud + ['provider_resource_id' => 'bbc51
         'description' => 'Connects the branch office network to the Frankfurt transit LAN over IPsec.', 'ionos_tier' => 'STANDARD', 'ike_version' => 'IKEv2', 'public_endpoint_id' => $ip]);
 $vpnLan = example('CloudVpnGatewayLan', ['vpn_gateway_id' => $ipsec, 'cloud_lan_id' => $back]);
 $vpnIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.30'], $owner);
-example('CloudVpnGatewayLanAddress', ['attachment_id' => $vpnLan, 'ipaddress_id' => $vpnIp], ['prefix_length' => 24]);
+example('CloudVpnGatewayLanAddress', ['attachment_id' => $vpnLan, 'ipaddress_id' => $vpnIp]);
 $wireguard = example('CloudWireGuardGateway', $cloud + ['provider_resource_id' => '91af3980-6c79-493a-abce-deaa717d4b9e'],
     $owner + ['name' => 'Frankfurt Demo WireGuard', 'move2production' => '2024-04-15',
         'description' => 'Provides a WireGuard endpoint for remote access to the Frankfurt environment.', 'ionos_tier' => 'STANDARD_HA', 'listen_port' => 51820, 'public_endpoint_id' => $ip]);
 $interfaceIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.31'], $owner);
-example('CloudVpnGatewayInterfaceAddress', ['vpn_gateway_id' => $wireguard, 'ipaddress_id' => $interfaceIp], ['prefix_length' => 24]);
-example('CloudNetworkLoadBalancerBackendAddress', ['load_balancer_id' => $balancer, 'ipaddress_id' => $backendIp], ['prefix_length' => 24]);
+example('CloudVpnGatewayInterfaceAddress', ['vpn_gateway_id' => $wireguard, 'ipaddress_id' => $interfaceIp]);
+example('CloudNetworkLoadBalancerBackendAddress', ['load_balancer_id' => $balancer, 'ipaddress_id' => $backendIp]);
 $vm = example('VirtualMachine', ['virtualhost_id' => $vdc, 'provider_resource_id' => '40f853d7-e6d2-4f80-ae49-843e5f5fe8d5'],
     $owner + ['name' => 'Frankfurt Demo VM', 'hostname' => 'fra-app-01', 'move2production' => '2024-03-12',
         'description' => 'Runs the application service in the Frankfurt virtual datacenter.', 'ionos_server_type' => 'ENTERPRISE']);
