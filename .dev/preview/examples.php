@@ -28,7 +28,7 @@ function example(string $class, array $key, array $defaults = []): int
         }
         $row->DBInsert();
     } else {
-        foreach (['move2production', 'description'] as $field) {
+        foreach (['move2production', 'description', 'hostname'] as $field) {
             if (isset($defaults[$field]) && (string) $row->Get($field) === '') {
                 $row->Set($field, $defaults[$field]);
             }
@@ -96,10 +96,19 @@ $interfaceIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '1
 example('CloudVpnGatewayInterfaceAddress', ['vpn_gateway_id' => $wireguard, 'ipaddress_id' => $interfaceIp], ['prefix_length' => 24]);
 example('CloudNetworkLoadBalancerBackendAddress', ['load_balancer_id' => $balancer, 'ipaddress_id' => $backendIp], ['prefix_length' => 24]);
 $vm = example('VirtualMachine', ['virtualhost_id' => $vdc, 'provider_resource_id' => '40f853d7-e6d2-4f80-ae49-843e5f5fe8d5'],
-    $owner + ['name' => 'Frankfurt Demo VM', 'move2production' => '2024-03-12',
+    $owner + ['name' => 'Frankfurt Demo VM', 'hostname' => 'fra-app-01', 'move2production' => '2024-03-12',
         'description' => 'Runs the application service in the Frankfurt virtual datacenter.', 'ionos_server_type' => 'ENTERPRISE']);
 example('LogicalInterface', ['virtualmachine_id' => $vm, 'provider_resource_id' => 'f71c04b8-8ee8-48df-a1e6-b821504e31dc'],
     ['name' => 'Frankfurt Demo VM transit NIC', 'macaddress' => '02:00:5e:10:07:01', 'cloud_lan_id' => $back]);
+$dataDisk = example('CloudBlockVolume', $cloud + ['provider_resource_id' => '20db1189-d878-4f4b-936d-f3931baf88ab'],
+    $owner + ['name' => 'Frankfurt application data', 'capacity_gb' => 80, 'storage_class' => 'SSD',
+        'status' => 'production', 'move2production' => '2024-03-19',
+        'description' => 'Detachable data disk for the application on the Frankfurt demo VM.']);
+example('lnkCloudBlockVolumeToVirtualMachine', ['volume_id' => $dataDisk, 'virtualmachine_id' => $vm]);
+example('CloudBlockVolume', $cloud + ['provider_resource_id' => 'be613897-200f-4030-bc9f-b9e63f4712b1'],
+    $owner + ['name' => 'Frankfurt spare volume', 'capacity_gb' => 160, 'storage_class' => 'HDD',
+        'status' => 'production', 'move2production' => '2024-03-20',
+        'description' => 'Spare volume held in the Frankfurt VDC and available for attachment.']);
 // Shared operational context for the Frankfurt network examples.
 $team = example('Team', $owner + ['name' => 'Frankfurt Demo Network Operations']);
 $document = example('DocumentWeb', $owner + ['name' => 'Frankfurt Demo Network Runbook'],
@@ -114,4 +123,4 @@ foreach ([$back, $nat, $balancer, $ipsec, $wireguard] as $ci) {
     example('lnkApplicationSolutionToFunctionalCI', ['functionalci_id' => $ci, 'applicationsolution_id' => $application]);
     example('lnkGroupToCI', ['ci_id' => $ci, 'group_id' => $group]);
 }
-echo "Cloud, VM, LAN, gateway, load balancer and IP address examples are available.\n";
+echo "Cloud, VM, block volume, LAN, gateway, load balancer and IP address examples are available.\n";

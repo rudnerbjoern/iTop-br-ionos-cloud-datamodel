@@ -20,5 +20,5 @@ directory. On an existing preview, the first run copies the previous local
 On a fresh installation it creates the credentials in the IONOS checkout.
 
 Run the same command after a model change to compile the model, refresh Apache
-and add missing examples. The Frankfurt VDC includes a VM, LANs, gateways and
+and add missing examples. The Frankfurt VDC includes a VM with a detachable data volume, a spare volume, LANs, gateways and
 a network load balancer with a public TeemIP listener and a private backend address.
