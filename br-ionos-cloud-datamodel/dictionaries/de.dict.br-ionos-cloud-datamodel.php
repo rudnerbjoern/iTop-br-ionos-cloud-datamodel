@@ -18,4 +18,9 @@ Dict::Add('DE DE', 'German', 'Deutsch', [
     'Class:CloudVpnGateway/Attribute:ionos_tier/Value:ENHANCED_HA' => 'Enhanced (Hochverfügbarkeit)',
     'Class:CloudVpnGateway/Attribute:ionos_tier/Value:PREMIUM' => 'Premium',
     'Class:CloudVpnGateway/Attribute:ionos_tier/Value:PREMIUM_HA' => 'Premium (Hochverfügbarkeit)',
+
+    'Class:CloudDatabaseService/Attribute:ionos_database_version' => 'Datenbankversion',
+    'Class:CloudDatabaseService/Attribute:ionos_database_version+' => 'Von IONOS gemeldete Version der Datenbank-Engine des Datenbankdienstes.',
+    'Class:CloudDatabaseService/Attribute:ionos_instance_count' => 'Anzahl der Instanzen',
+    'Class:CloudDatabaseService/Attribute:ionos_instance_count+' => 'Gesamtzahl der Datenbankinstanzen einschließlich der Primärinstanz.',
 ]);
