@@ -83,7 +83,14 @@ example('lnkCloudToIPObject', $cloud + ['ipobject_id' => $subnet]);
 $ipv6Block = example('IPv6Block', $owner + ['name' => 'Demo Frankfurt IPv6 block'],
     ['firstip' => '2001:db8:84:1000::', 'lastip' => '2001:db8:84:10ff:ffff:ffff:ffff:ffff']);
 example('lnkCloudToIPObject', $cloud + ['ipobject_id' => $ipv6Block]);
-example('CloudNatGatewayPublicAddress', ['nat_gateway_id' => $nat, 'ipaddress_id' => $ip]);
+$publicAssignment = example('CloudNatGatewayPublicAddress', ['nat_gateway_id' => $nat, 'ipaddress_id' => $ip]);
+$ruleFields = ['rule_type' => 'snat', 'source_cidr' => '10.77.7.0/24', 'public_address_id' => $publicAssignment];
+$httpsRule = example('CloudNatGatewayRule', ['nat_gateway_id' => $nat, 'provider_resource_id' => '42d25d17-748e-4375-b1dd-6f02a25bf782'],
+    $ruleFields + ['name' => 'Partner API egress', 'protocol' => 'tcp', 'destination_cidr' => '198.51.100.0/24',
+        'destination_port_start' => 8443, 'destination_port_end' => 8445]);
+$icmpRule = example('CloudNatGatewayRule', ['nat_gateway_id' => $nat, 'provider_resource_id' => 'c59dea9f-5097-4a64-a5c1-7882e37e8fb3'],
+    $ruleFields + ['name' => 'Diagnostic ICMP egress', 'protocol' => 'icmp']);
+echo "NAT gateway $nat: TCP rule $httpsRule, ICMP rule $icmpRule.\n";
 $attachment = example('CloudNatGatewayLan', ['nat_gateway_id' => $nat, 'cloud_lan_id' => $back]);
 $transitBlock = example('IPv4Block', $owner + ['name' => 'Demo NAT transit block'],
     ['firstip' => '10.77.7.0', 'lastip' => '10.77.7.255']);
