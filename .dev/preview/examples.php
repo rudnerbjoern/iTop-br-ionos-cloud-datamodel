@@ -181,7 +181,18 @@ $valkeyServer = example('DBServer', $owner + ['system_id' => $valkey], ['name' =
 echo "Valkey: CloudDatabaseService $valkey, DBServer $valkeyServer.\n";
 $transitIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.10'], $owner);
 example('CloudNatGatewayLanAddress', ['attachment_id' => $attachment, 'ipaddress_id' => $transitIp]);
-example('CloudNetworkLoadBalancerListenerAddress', ['load_balancer_id' => $balancer, 'ipaddress_id' => $ip]);
+$listener = example('CloudNetworkLoadBalancerListenerAddress', ['load_balancer_id' => $balancer, 'ipaddress_id' => $ip]);
+$ordersRule = example('CloudNetworkLoadBalancerForwardingRule',
+    ['load_balancer_id' => $balancer, 'provider_resource_id' => '365660da-3f0b-4864-852e-4764b7f9fdc4'],
+    ['name' => 'Orders HTTPS', 'listener_address_id' => $listener, 'listener_port' => 443, 'protocol' => 'tcp', 'algorithm' => 'round_robin']);
+$adminRule = example('CloudNetworkLoadBalancerForwardingRule',
+    ['load_balancer_id' => $balancer, 'provider_resource_id' => '7f84a4c6-c1f2-4c48-b730-2a5765d2f7e1'],
+    ['name' => 'Orders administration', 'listener_address_id' => $listener, 'listener_port' => 8080, 'protocol' => 'http', 'algorithm' => 'source_ip']);
+$ordersIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.71'], $owner);
+$standbyIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.72'], $owner);
+foreach ([[$ordersRule, $ordersIp, 100], [$ordersRule, $standbyIp, 0], [$adminRule, $ordersIp, 1]] as [$rule, $host, $weight]) {
+    example('CloudNetworkLoadBalancerRuleTarget', ['rule_id' => $rule, 'ipaddress_id' => $host, 'port' => 8443], ['weight' => $weight]);
+}
 $backendIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.20'], $owner);
 example('lnkCloudToIPObject', $cloud + ['ipobject_id' => $transitSubnet]);
 $ipsec = example('CloudIpsecGateway', $cloud + ['provider_resource_id' => 'bbc5101f-11cb-4fa2-a9a3-2faea98b77ca'],
