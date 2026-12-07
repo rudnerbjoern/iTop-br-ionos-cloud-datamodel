@@ -58,6 +58,18 @@ $location = example('Location', ['org_id' => $provider, 'name' => 'de/fra'],
 $vdc = example('Cloud', ['provider_id' => $provider, 'provider_resource_id' => '99464394-900c-461e-ad4c-3dc5804b4412'],
     $owner + ['name' => 'Demo VDC Frankfurt', 'move2production' => '2024-03-04',
         'description' => 'Hosts the Frankfurt application, its gateways and the public and private LANs.', 'location_id' => $location]);
+$peerVdc = example('Cloud', ['provider_id' => $provider, 'provider_resource_id' => 'cf8c5c92-8136-431c-b7c1-9698efaaa0b5'],
+    $owner + ['name' => 'Demo VDC Frankfurt Services', 'move2production' => '2025-03-17',
+        'description' => 'Hosts shared services for the Frankfurt application.', 'location_id' => $location]);
+$crossConnect = example('CloudPrivateCrossConnect', ['provider_resource_id' => 'b36c8c0b-f29a-49e9-9834-b4166537d487'],
+    $owner + ['name' => 'Frankfurt Shared Services', 'status' => 'production', 'move2production' => '2025-03-18',
+        'description' => 'Connects the private application LAN and the shared services LAN across the two Frankfurt VDCs.']);
+foreach ([$vdc => 'Application', $peerVdc => 'Services'] as $cloudId => $workload) {
+    example('CloudLan', ['cloud_id' => $cloudId, 'provider_resource_id' => '1'],
+        $owner + ['name' => "Frankfurt $workload LAN", 'public' => false, 'status' => 'production',
+            'cross_connect_id' => $crossConnect, 'move2production' => '2025-03-18',
+            'description' => "Private $workload LAN on the Frankfurt Shared Services cross connect."]);
+}
 $cloud = ['cloud_id' => $vdc];
 $front = example('CloudLan', $cloud + ['provider_resource_id' => '3'],
     $owner + ['name' => 'Frankfurt Public frontend', 'move2production' => '2024-03-05',
@@ -206,7 +218,7 @@ $application = example('ApplicationSolution', $owner + ['name' => 'Frankfurt Dem
         'description' => 'Application service hosted in Frankfurt and reached through the public load balancer.']);
 $group = example('Group', $owner + ['name' => 'Frankfurt Demo Network'],
     ['description' => 'Groups the Frankfurt network resources maintained by the network operations team.', 'status' => 'production']);
-foreach ([$back, $nat, $balancer, $ipsec, $wireguard] as $ci) {
+foreach ([$back, $crossConnect, $nat, $balancer, $ipsec, $wireguard] as $ci) {
     example('lnkContactToFunctionalCI', ['functionalci_id' => $ci, 'contact_id' => $team]);
     example('lnkDocumentToFunctionalCI', ['functionalci_id' => $ci, 'document_id' => $document]);
     example('lnkApplicationSolutionToFunctionalCI', ['functionalci_id' => $ci, 'applicationsolution_id' => $application]);
