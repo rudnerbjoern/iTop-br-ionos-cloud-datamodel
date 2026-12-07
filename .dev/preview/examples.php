@@ -147,6 +147,19 @@ $mongoServer = example('DBServer', $owner + ['system_id' => $mongo], ['name' => 
 $mongoSchema = example('DatabaseSchema', $owner + ['dbserver_id' => $mongoServer, 'name' => 'catalog'],
     ['move2production' => '2025-03-10', 'description' => 'Database provisioned with the catalog service.']);
 echo "MongoDB: CloudDatabaseService $mongo, DBServer $mongoServer, DatabaseSchema $mongoSchema.\n";
+$valkeyIp = example('IPv4Address', $owner + ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.63']);
+$valkey = example('CloudDatabaseService', $owner + ['provider_id' => $provider, 'engine' => 'Valkey',
+    'provider_resource_id' => '2c1fe3f7-d86e-4894-be58-652fa93c41e7'], [
+    'name' => 'Frankfurt Demo Session Cache', 'status' => 'production', 'location_id' => $location,
+    'cloud_lan_id' => $back, 'ipaddress_id' => $valkeyIp,
+    'dns_name' => '2c1fe3f7-d86e-4894-be58-652fa93c41e7.in-memory-db.de-fra.example.org',
+    'ionos_database_version' => '8.1', 'ionos_instance_count' => 3, 'move2production' => '2025-10-14',
+    'description' => 'Valkey cluster with a primary and two passive replicas for application sessions.',
+]);
+$valkeySoftware = example('Software', ['name' => 'Valkey', 'version' => '8.1', 'vendor' => 'Valkey', 'type' => 'DBServer']);
+$valkeyServer = example('DBServer', $owner + ['system_id' => $valkey], ['name' => 'Valkey', 'status' => 'active',
+    'software_id' => $valkeySoftware, 'move2production' => '2025-10-14', 'description' => 'Session cache engine.']);
+echo "Valkey: CloudDatabaseService $valkey, DBServer $valkeyServer.\n";
 $transitIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.10'], $owner);
 example('CloudNatGatewayLanAddress', ['attachment_id' => $attachment, 'ipaddress_id' => $transitIp]);
 example('CloudNetworkLoadBalancerListenerAddress', ['load_balancer_id' => $balancer, 'ipaddress_id' => $ip]);
