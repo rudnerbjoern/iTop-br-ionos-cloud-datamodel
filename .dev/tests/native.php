@@ -46,6 +46,19 @@ if ($addon['mandatory'] !== false || $addon['dependencies'] !== ['br-cloud-datam
     throw new RuntimeException('Unexpected IONOS module registration.');
 }
 $model = simplexml_load_file("$root/$ionos/datamodel.$ionos.xml", SimpleXMLElement::class, LIBXML_NONET);
+if ($model->xpath("//*[@id='prefix_length']")) {
+    throw new RuntimeException('IONOS host addresses must leave network prefixes to IPAM subnets.');
+}
+$service = $model->xpath("classes/class[@id='CloudDatabaseService']")[0];
+foreach (['ionos_database_version' => 'AttributeString', 'ionos_instance_count' => 'AttributeInteger'] as $code => $type) {
+    $field = $service->xpath("fields/field[@id='$code']")[0] ?? null;
+    if ($field === null || (string) $field->attributes('xsi', true)->type !== $type
+        || (string) $field->is_null_allowed !== 'true' || (string) $field->default_value !== ''
+        || !$service->xpath("presentation/details//item[@id='fieldset:Virtualization:moreinfo']/items/item[@id='$code']")
+        || !$service->xpath("presentation/search/items/item[@id='$code']") || !$service->xpath("presentation/list/items/item[@id='$code']")) {
+        throw new RuntimeException("Expected optional provider field $code beside the database engine.");
+    }
+}
 $vm = $model->xpath("classes/class[@id='VirtualMachine']")[0] ?? null;
 if ($vm?->xpath("fields/field[@id='ionos_source_key'] | presentation/details//item[@id='ionos_source_key']")) {
     throw new RuntimeException('The VM import source belongs to the native synchronization replica.');

@@ -28,6 +28,18 @@ virtual datacenter UUID in its own `provider_resource_id`. Native CPU and RAM
 fields show the reported core count and memory in MB. A manual reservation can
 leave the provider ID and server type empty. iTop tracks the import on its replica.
 
+## Managed database services
+
+Open a MariaDB or PostgreSQL service to see its reported **Database version** and
+**Instance count** alongside the engine. The count includes the primary and
+all secondary instances. A three-instance cluster has one managed service
+and one logical iTop database server. An unreported value stays blank.
+The service's **Network** section shows its Cloud LAN, host address and DNS name.
+
+In the database server's **DB schemas** tab, PostgreSQL shows the database
+name returned with the regional cluster's provisioning credentials. Additional
+databases can be documented manually on the same server.
+
 ## NAT gateways and network load balancers
 
 NAT gateways, their LAN attachments, network load balancers and their address
