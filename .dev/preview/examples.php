@@ -210,8 +210,19 @@ example('CloudNetworkLoadBalancerBackendAddress', ['load_balancer_id' => $balanc
 $vm = example('VirtualMachine', ['virtualhost_id' => $vdc, 'provider_resource_id' => '40f853d7-e6d2-4f80-ae49-843e5f5fe8d5'],
     $owner + ['name' => 'Frankfurt Demo VM', 'hostname' => 'fra-app-01', 'move2production' => '2024-03-12',
         'description' => 'Runs the application service in the Frankfurt virtual datacenter.', 'ionos_server_type' => 'ENTERPRISE']);
-example('LogicalInterface', ['virtualmachine_id' => $vm, 'provider_resource_id' => 'f71c04b8-8ee8-48df-a1e6-b821504e31dc'],
+$transitNic = example('LogicalInterface', ['virtualmachine_id' => $vm, 'provider_resource_id' => 'f71c04b8-8ee8-48df-a1e6-b821504e31dc'],
     ['name' => 'Frankfurt Demo VM transit NIC', 'macaddress' => '02:00:5e:10:07:01', 'cloud_lan_id' => $back]);
+example('LogicalInterface', ['virtualmachine_id' => $vm, 'provider_resource_id' => '343b1ccc-9e97-4bf1-8cda-7669224e5e07'],
+    ['name' => 'Frankfurt Demo VM management NIC', 'macaddress' => '02:00:5e:10:07:02', 'cloud_lan_id' => $back]);
+$classic = example('CloudClassicLoadBalancer', $cloud + ['provider_resource_id' => 'fb948f38-b018-455e-96db-b66111fa6df8'],
+    $owner + ['name' => 'Frankfurt Classic A', 'status' => 'production', 'move2production' => '2025-03-20',
+        'description' => 'Balances traffic to the transit interface of the Frankfurt demo VM.',
+        'dhcp' => false, 'ip_address_id' => example('IPv4Address', ['subnet_id' => $subnet, 'ip' => '203.0.113.64'], $owner)]);
+example('CloudClassicLoadBalancer', $cloud + ['provider_resource_id' => 'b051ddc2-e03a-4362-b983-42e83fcb8268'],
+    $owner + ['name' => 'Frankfurt Classic B', 'status' => 'production', 'move2production' => '2025-03-21',
+        'description' => 'Second balancer available for the application, currently without member interfaces.',
+        'dhcp' => true, 'ip_address_id' => example('IPv4Address', ['subnet_id' => $subnet, 'ip' => '203.0.113.65'], $owner)]);
+example('lnkCloudClassicLoadBalancerToLogicalInterface', ['load_balancer_id' => $classic, 'logicalinterface_id' => $transitNic]);
 $dataDisk = example('CloudBlockVolume', $cloud + ['provider_resource_id' => '20db1189-d878-4f4b-936d-f3931baf88ab'],
     $owner + ['name' => 'Frankfurt application data', 'capacity_gb' => 80, 'storage_class' => 'SSD',
         'status' => 'production', 'move2production' => '2024-03-19',
