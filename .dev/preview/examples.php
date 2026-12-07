@@ -133,6 +133,20 @@ foreach ([
         ['move2production' => '2025-03-03', 'description' => "Database named in the provisioning credentials for $workload."]);
     echo "PostgreSQL $workload: CloudDatabaseService $service, DBServer $engine, DatabaseSchema $schema.\n";
 }
+$mongoIp = example('IPv4Address', $owner + ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.62']);
+$mongo = example('CloudDatabaseService', $owner + ['provider_id' => $provider, 'engine' => 'MongoDB',
+    'provider_resource_id' => '0dd9ab34-a41a-4022-aacb-9ea0705cb780'], [
+    'name' => 'Frankfurt Demo MongoDB Catalog', 'status' => 'production', 'location_id' => $location,
+    'cloud_lan_id' => $back, 'ipaddress_id' => $mongoIp, 'dns_name' => 'catalog.mongodb.de-fra.example.org',
+    'ionos_database_version' => '8.0', 'ionos_instance_count' => 1, 'move2production' => '2025-03-10',
+    'description' => 'Single-instance MongoDB cluster for the demonstration product catalog.',
+]);
+$mongoSoftware = example('Software', ['name' => 'MongoDB', 'version' => '8.0', 'vendor' => 'MongoDB, Inc.', 'type' => 'DBServer']);
+$mongoServer = example('DBServer', $owner + ['system_id' => $mongo], ['name' => 'MongoDB', 'status' => 'active',
+    'software_id' => $mongoSoftware, 'move2production' => '2025-03-10', 'description' => 'Catalog database engine.']);
+$mongoSchema = example('DatabaseSchema', $owner + ['dbserver_id' => $mongoServer, 'name' => 'catalog'],
+    ['move2production' => '2025-03-10', 'description' => 'Database provisioned with the catalog service.']);
+echo "MongoDB: CloudDatabaseService $mongo, DBServer $mongoServer, DatabaseSchema $mongoSchema.\n";
 $transitIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.10'], $owner);
 example('CloudNatGatewayLanAddress', ['attachment_id' => $attachment, 'ipaddress_id' => $transitIp]);
 example('CloudNetworkLoadBalancerListenerAddress', ['load_balancer_id' => $balancer, 'ipaddress_id' => $ip]);
