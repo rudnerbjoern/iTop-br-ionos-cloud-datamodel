@@ -188,8 +188,26 @@ $applicationBalancer = example('CloudApplicationLoadBalancer',
         'listener_lan_id' => $front, 'backend_lan_id' => $back]);
 $applicationListener = example('IPv4Address', $owner + ['subnet_id' => $subnet, 'ip' => '203.0.113.66']);
 $applicationBackend = example('IPv4Address', $owner + ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.24']);
-example('CloudNetworkLoadBalancerListenerAddress', ['load_balancer_id' => $applicationBalancer, 'ipaddress_id' => $applicationListener]);
+$applicationListenerAssignment = example('CloudNetworkLoadBalancerListenerAddress', ['load_balancer_id' => $applicationBalancer, 'ipaddress_id' => $applicationListener]);
 example('CloudNetworkLoadBalancerBackendAddress', ['load_balancer_id' => $applicationBalancer, 'ipaddress_id' => $applicationBackend]);
+$ordersGroup = example('CloudLoadBalancerTargetGroup', $owner + ['provider_resource_id' => '61257338-e8e4-4718-be42-b46ee70a9c05'],
+    ['name' => 'Frankfurt Orders Pool', 'status' => 'production', 'algorithm' => 'round_robin', 'protocol' => 'HTTP', 'protocol_version' => 'HTTP1',
+        'move2production' => '2025-03-24', 'description' => 'Shared backend group for the HTTP and HTTPS orders listeners.']);
+$ordersHttp = example('CloudApplicationLoadBalancerForwardingRule',
+    ['load_balancer_id' => $applicationBalancer, 'provider_resource_id' => 'deab617c-476e-42ae-83a4-f36d6ce67329'],
+    ['name' => 'Orders public HTTP', 'listener_address_id' => $applicationListenerAssignment, 'listener_port' => 80, 'protocol' => 'http']);
+$ordersHttps = example('CloudApplicationLoadBalancerForwardingRule',
+    ['load_balancer_id' => $applicationBalancer, 'provider_resource_id' => 'dea39e15-ddb0-49d4-a508-dc753b844681'],
+    ['name' => 'Orders public HTTPS', 'listener_address_id' => $applicationListenerAssignment, 'listener_port' => 443, 'protocol' => 'https']);
+example('CloudApplicationLoadBalancerHttpRule', ['forwarding_rule_id' => $ordersHttp, 'name' => 'Redirect legacy orders'],
+    ['position' => 1, 'action' => 'redirect', 'redirect_location' => 'https://orders.example.org/', 'status_code' => 301,
+        'conditions' => 'HOST EQUALS legacy-orders.example.org']);
+example('CloudApplicationLoadBalancerHttpRule', ['forwarding_rule_id' => $ordersHttp, 'name' => 'Forward HTTP orders'],
+    ['position' => 2, 'action' => 'forward', 'target_group_id' => $ordersGroup]);
+example('CloudApplicationLoadBalancerHttpRule', ['forwarding_rule_id' => $ordersHttps, 'name' => 'Readiness response'],
+    ['position' => 1, 'action' => 'static', 'status_code' => 200, 'conditions' => "METHOD EQUALS GET\nPATH EQUALS /ready"]);
+example('CloudApplicationLoadBalancerHttpRule', ['forwarding_rule_id' => $ordersHttps, 'name' => 'Forward HTTPS orders'],
+    ['position' => 2, 'action' => 'forward', 'target_group_id' => $ordersGroup]);
 $listener = example('CloudNetworkLoadBalancerListenerAddress', ['load_balancer_id' => $balancer, 'ipaddress_id' => $ip]);
 $ordersRule = example('CloudNetworkLoadBalancerForwardingRule',
     ['load_balancer_id' => $balancer, 'provider_resource_id' => '365660da-3f0b-4864-852e-4764b7f9fdc4'],
@@ -199,6 +217,10 @@ $adminRule = example('CloudNetworkLoadBalancerForwardingRule',
     ['name' => 'Orders administration', 'listener_address_id' => $listener, 'listener_port' => 8080, 'protocol' => 'http', 'algorithm' => 'source_ip']);
 $ordersIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.71'], $owner);
 $standbyIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.72'], $owner);
+foreach ([[$ordersIp, 100, 'disabled'], [$standbyIp, 0, 'enabled']] as [$addressId, $weight, $maintenance]) {
+    example('CloudLoadBalancerTargetGroupMember', ['target_group_id' => $ordersGroup, 'ipaddress_id' => $addressId, 'port' => 8080],
+        ['weight' => $weight, 'maintenance_enabled' => $maintenance]);
+}
 foreach ([[$ordersRule, $ordersIp, 100], [$ordersRule, $standbyIp, 0], [$adminRule, $ordersIp, 1]] as [$rule, $host, $weight]) {
     example('CloudNetworkLoadBalancerRuleTarget', ['rule_id' => $rule, 'ipaddress_id' => $host, 'port' => 8443], ['weight' => $weight]);
 }
