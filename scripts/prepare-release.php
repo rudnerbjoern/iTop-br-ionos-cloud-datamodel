@@ -1,5 +1,11 @@
 <?php
-/** Prepare a consistent extension release and run the local checks. */
+
+/**
+ * Prepare a consistent extension release and run the local checks.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
 
 declare(strict_types=1);
 
@@ -41,6 +47,11 @@ function prepareReleaseContents(string $manifest, string $registration, string $
     foreach (['version' => $version, 'release_date' => $date] as $element => $value) {
         $manifest = preg_replace_callback(
             '~<' . $element . '>.*?</' . $element . '>~s',
+            /**
+             * Render the captured version or release date as a replacement XML element.
+             *
+             * @return string Complete element with the new release value in a CDATA section.
+             */
             static fn (): string => "<$element><![CDATA[$value]]></$element>",
             $manifest,
             -1,

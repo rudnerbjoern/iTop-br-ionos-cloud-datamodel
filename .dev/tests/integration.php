@@ -1,9 +1,13 @@
 <?php
+
 /**
  * Verify IONOS Cloud attributes, provider samples and their native iTop behavior in the disposable installation.
  *
- * The environment dispatcher starts this file in a separate PHP process.
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
  */
+
+// The environment dispatcher starts this file in a separate PHP process.
 
 declare(strict_types=1);
 
@@ -18,9 +22,13 @@ use MetaModel;
 use RuntimeException;
 
 /**
- * Ensure both the runner and the installed iTop configuration target the reserved test database.
+ * Guard the integration fixtures against running outside the disposable iTop database.
  *
- * @throws RuntimeException When the connection belongs to another environment.
+ * @param string $host Database hostname from the test runner or installed iTop configuration.
+ * @param string $name Database name to compare with the reserved test database.
+ * @param string $user Database account to compare with the reserved test user.
+ * @return void
+ * @throws RuntimeException If test mode is disabled or any of the three connection values differs from the test settings.
  */
 function requireTestDatabase(string $host, string $name, string $user): void
 {

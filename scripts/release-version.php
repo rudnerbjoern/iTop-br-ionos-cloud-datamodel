@@ -1,11 +1,24 @@
 <?php
-/** Read and cross-check the IONOS version used by release automation. */
+
+/**
+ * Read and cross-check the IONOS version used by release automation.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
 
 declare(strict_types=1);
 
 const IONOS_MODULE = 'br-ionos-cloud-datamodel';
 
-/** Verify that the descriptor and its single IONOS module registration share a numeric X.Y.Z version. */
+/**
+ * Check that the descriptor and the IONOS setup registration declare the same release.
+ *
+ * @param SimpleXMLElement $manifest Parsed extension.xml descriptor.
+ * @param string $registration PHP source of the IONOS module registration.
+ * @return string Common numeric X.Y.Z version.
+ * @throws RuntimeException If the descriptor, its sole module entry or the setup registration is invalid or inconsistent.
+ */
 function releaseMetadataVersion(SimpleXMLElement $manifest, string $registration): string
 {
     $version = (string) $manifest->version;
@@ -23,7 +36,13 @@ function releaseMetadataVersion(SimpleXMLElement $manifest, string $registration
     return $version;
 }
 
-/** Read the release version from the descriptor and the IONOS runtime module. */
+/**
+ * Read and validate the extension version from the checkout.
+ *
+ * @param string $root Repository root containing extension.xml and the IONOS runtime module.
+ * @return string Version shared by the descriptor and module registration.
+ * @throws RuntimeException If either file cannot be read, the XML cannot be parsed or the versions fail validation.
+ */
 function projectVersion(string $root): string
 {
     $manifest = simplexml_load_file($root . '/extension.xml', SimpleXMLElement::class, LIBXML_NONET);

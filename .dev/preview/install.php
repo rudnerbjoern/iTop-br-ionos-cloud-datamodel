@@ -1,8 +1,14 @@
 <?php
 
+/**
+ * Install the persistent acceptance instance using the upstream Provider/ITIL profile.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
+
 declare(strict_types=1);
 
-/** Install the persistent acceptance instance using the upstream Provider/ITIL profile. */
 $root = '/var/www/html';
 $config = $root.'/conf/production/config-itop.php';
 $marker = $root.'/data/.initialize-incomplete';

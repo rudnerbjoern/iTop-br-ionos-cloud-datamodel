@@ -1,5 +1,11 @@
 <?php
-/** Register IONOS-specific fields and sample records for the Cloud data model. */
+
+/**
+ * Register IONOS-specific fields and sample records for the Cloud data model.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
 
 SetupWebPage::AddModule(__FILE__, 'br-ionos-cloud-datamodel/0.4.0', [
     'label' => 'IONOS Cloud data model',
