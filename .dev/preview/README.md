@@ -41,3 +41,10 @@ The VM's management NIC belongs to neither balancer.
 
 Open **Frankfurt Shared Services** under Private Cross Connects to see two private LANs,
 each numbered `1` in its own Frankfurt VDC.
+
+Open **Configuration Management** → **Overview** and select the Cloud NAS badge.
+**Frankfurt Application NAS** belongs to **Demo VDC Frankfurt** on **Frankfurt Application LAN**.
+**Frankfurt Services NAS** belongs to **Demo VDC Frankfurt Services** on **Frankfurt Services LAN**.
+Their service addresses are **10.77.1.40** and **10.77.1.41**, respectively.
+Open the file systems tab on each NAS to compare the two **orders-archive** exports.
+Each export path is the UUID of its own share. The application export has a quota of 524288 MiB (512 GiB). The services export has a quota of zero (disabled).

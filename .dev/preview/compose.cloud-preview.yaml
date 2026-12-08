@@ -14,6 +14,16 @@ services:
         source: ../iTop-br-cloud-datamodel/br-cloud-datamodel-bridge-for-teemip
         target: /var/www/html/extensions/br-cloud-datamodel/br-cloud-datamodel-bridge-for-teemip
         read_only: true
+      - &storage
+        type: bind
+        source: ../iTop-br-cloud-datamodel/br-cloud-datamodel-storage
+        target: /var/www/html/extensions/br-cloud-datamodel/br-cloud-datamodel-storage
+        read_only: true
+      - &storage_teemip
+        type: bind
+        source: ../iTop-br-cloud-datamodel/br-cloud-datamodel-storage-bridge-for-teemip
+        target: /var/www/html/extensions/br-cloud-datamodel/br-cloud-datamodel-storage-bridge-for-teemip
+        read_only: true
       - &ionos
         type: bind
         source: ../iTop-br-ionos-cloud-datamodel/br-ionos-cloud-datamodel
@@ -26,6 +36,8 @@ services:
       - *root
       - *cloud
       - *bridge
+      - *storage
+      - *storage_teemip
       - *ionos
       - *teemip
       - ../iTop-br-ionos-cloud-datamodel/.tmp/cloud-preview/initialize:/initialize-artifacts
