@@ -20,10 +20,18 @@ if ($missing = array_diff($required, array_keys($installed))) {
     throw new RuntimeException('Missing preview modules: '.implode(', ', $missing));
 }
 $versions = [];
+$selectedModules = $installed;
+SetupInfo::SetSelectedModules($installed);
 foreach ((new ModelFactory($map->GetScannedModulesRootDirs()))->FindModules() as $module) {
-    $versions[$module->GetName()] = $module->GetVersion();
+    $name = $module->GetName();
+    $versions[$name] = $module->GetVersion();
+    if (in_array($name, ['br-cloud-datamodel-storage', 'br-cloud-datamodel-storage-bridge-for-teemip'], true)
+        && \Combodo\iTop\Setup\ModuleDependency\DependencyExpression::GetPhpExpressionEvaluator()
+            ->ParseAndEvaluateBooleanExpression($module->GetAutoSelect())) {
+        $selectedModules[$name] = true;
+    }
 }
-$upgrade = false;
+$upgrade = count($selectedModules) !== count($installed);
 foreach ($installed as $name => $info) {
     if (!isset($versions[$name]) || version_compare($versions[$name], $info['version'], '<')) {
         throw new RuntimeException("Missing source or downgrade for $name.");
@@ -51,7 +59,7 @@ if (!$upgrade) {
 $setup = APPROOT.'setup/unattended-install/';
 $params = simplexml_load_file($setup.'xml_setup/upgrade.xml');
 unset($params->selected_modules, $params->selected_extensions);
-foreach (['selected_modules' => array_keys($installed), 'selected_extensions' => $choices] as $key => $items) {
+foreach (['selected_modules' => array_keys($selectedModules), 'selected_extensions' => $choices] as $key => $items) {
     $list = $params->addChild($key);
     $list->addAttribute('type', 'array');
     foreach ($items as $item) {

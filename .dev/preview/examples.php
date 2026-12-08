@@ -28,7 +28,7 @@ function example(string $class, array $key, array $defaults = []): int
         }
         $row->DBInsert();
     } else {
-        foreach (['move2production', 'description', 'hostname', 'dns_name', 'cloud_lan_id', 'ipaddress_id', 'ionos_database_version', 'ionos_instance_count'] as $field) {
+        foreach (['move2production', 'description', 'hostname', 'dns_name', 'capacity_gib', 'cloud_lan_id', 'ipaddress_id', 'ionos_database_version', 'ionos_instance_count'] as $field) {
             if (isset($defaults[$field]) && MetaModel::GetAttributeDef($class, $field)->IsNull($row->Get($field))) {
                 $row->Set($field, $defaults[$field]);
             }
@@ -51,6 +51,27 @@ function example(string $class, array $key, array $defaults = []): int
     return (int) $row->GetKey();
 }
 
+/** Seed one synthetic managed NAS and its export, preserving existing objects on replay. */
+function exampleCloudNas(
+    array $owner,
+    int $cloud,
+    int $lan,
+    string $host,
+    string $clusterUuid,
+    array $cluster,
+    string $shareUuid,
+    array $share
+): void {
+    $address = MetaModel::IsValidAttCode('CloudNAS', 'ipaddress_id')
+        ? ['ipaddress_id' => example('IPv4Address', $owner + ['ip' => $host])]
+        : ['address' => $host];
+    $nas = example('CloudNAS', ['cloud_id' => $cloud, 'provider_resource_id' => $clusterUuid],
+        $owner + $cluster + $address + ['cloud_lan_id' => $lan, 'nfs_min_version' => '4.2', 'status' => 'production']);
+    $filesystem = example('NASFileSystem', ['nas_id' => $nas, 'provider_resource_id' => $shareUuid],
+        $share + ['name' => 'orders-archive', 'export_path' => $shareUuid]);
+    echo "CloudNAS $nas ({$cluster['name']}), orders-archive file system $filesystem.\n";
+}
+
 $provider = example('Organization', ['name' => 'IONOS'], ['code' => 'IONOS']);
 $owner = ['org_id' => example('Organization', ['code' => 'CLOUD-DEMO'], ['name' => 'Cloud Preview'])];
 $location = example('Location', ['org_id' => $provider, 'name' => 'de/fra'],
@@ -64,11 +85,28 @@ $peerVdc = example('Cloud', ['provider_id' => $provider, 'provider_resource_id' 
 $crossConnect = example('CloudPrivateCrossConnect', ['provider_resource_id' => 'b36c8c0b-f29a-49e9-9834-b4166537d487'],
     $owner + ['name' => 'Frankfurt Shared Services', 'status' => 'production', 'move2production' => '2025-03-18',
         'description' => 'Connects the private application LAN and the shared services LAN across the two Frankfurt VDCs.']);
+$privateLans = [];
 foreach ([$vdc => 'Application', $peerVdc => 'Services'] as $cloudId => $workload) {
-    example('CloudLan', ['cloud_id' => $cloudId, 'provider_resource_id' => '1'],
+    $privateLans[$cloudId] = example('CloudLan', ['cloud_id' => $cloudId, 'provider_resource_id' => '1'],
         $owner + ['name' => "Frankfurt $workload LAN", 'public' => false, 'status' => 'production',
             'cross_connect_id' => $crossConnect, 'move2production' => '2025-03-18',
             'description' => "Private $workload LAN on the Frankfurt Shared Services cross connect."]);
+}
+if (MetaModel::IsValidClass('CloudNAS')) {
+    exampleCloudNas($owner, $vdc, $privateLans[$vdc], '10.77.1.40', '26d230fe-5ea7-4050-bd82-c35e58fdda0e', [
+        'name' => 'Frankfurt Application NAS', 'capacity_gib' => 2048,
+        'move2production' => '2025-03-19', 'description' => 'Stores order archives for the Frankfurt application.',
+    ], '702e7522-5d28-47ca-9c2c-aaa4047ed1ab', [
+        'quota_mib' => 524288,
+        'description' => 'Order archive for the application with a 512 GiB quota.',
+    ]);
+    exampleCloudNas($owner, $peerVdc, $privateLans[$peerVdc], '10.77.1.41', '229ac1b2-8b10-470b-ac3c-f452ff3b0f31', [
+        'name' => 'Frankfurt Services NAS', 'capacity_gib' => 4096,
+        'move2production' => '2025-03-24', 'description' => 'Stores shared order archives for Frankfurt services.',
+    ], '3179eff6-e4b1-4142-9fa3-e74a9d10ed69', [
+        'quota_mib' => 0,
+        'description' => 'Independent order archive on the services cluster with quota enforcement disabled.',
+    ]);
 }
 $cloud = ['cloud_id' => $vdc];
 $front = example('CloudLan', $cloud + ['provider_resource_id' => '3'],
