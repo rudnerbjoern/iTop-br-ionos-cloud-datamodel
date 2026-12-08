@@ -181,6 +181,15 @@ $valkeyServer = example('DBServer', $owner + ['system_id' => $valkey], ['name' =
 echo "Valkey: CloudDatabaseService $valkey, DBServer $valkeyServer.\n";
 $transitIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.10'], $owner);
 example('CloudNatGatewayLanAddress', ['attachment_id' => $attachment, 'ipaddress_id' => $transitIp]);
+$applicationBalancer = example('CloudApplicationLoadBalancer',
+    $cloud + ['provider_resource_id' => 'f625005d-1ffe-46b4-b009-85e6d841e3c2'],
+    $owner + ['name' => 'Frankfurt Demo Application Load Balancer', 'move2production' => '2025-03-24',
+        'description' => 'Accepts application traffic on the public frontend and reaches its service through the private transit LAN.',
+        'listener_lan_id' => $front, 'backend_lan_id' => $back]);
+$applicationListener = example('IPv4Address', $owner + ['subnet_id' => $subnet, 'ip' => '203.0.113.66']);
+$applicationBackend = example('IPv4Address', $owner + ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.24']);
+example('CloudNetworkLoadBalancerListenerAddress', ['load_balancer_id' => $applicationBalancer, 'ipaddress_id' => $applicationListener]);
+example('CloudNetworkLoadBalancerBackendAddress', ['load_balancer_id' => $applicationBalancer, 'ipaddress_id' => $applicationBackend]);
 $listener = example('CloudNetworkLoadBalancerListenerAddress', ['load_balancer_id' => $balancer, 'ipaddress_id' => $ip]);
 $ordersRule = example('CloudNetworkLoadBalancerForwardingRule',
     ['load_balancer_id' => $balancer, 'provider_resource_id' => '365660da-3f0b-4864-852e-4764b7f9fdc4'],
@@ -240,7 +249,7 @@ $application = example('ApplicationSolution', $owner + ['name' => 'Frankfurt Dem
         'description' => 'Application service hosted in Frankfurt and reached through the public load balancer.']);
 $group = example('Group', $owner + ['name' => 'Frankfurt Demo Network'],
     ['description' => 'Groups the Frankfurt network resources maintained by the network operations team.', 'status' => 'production']);
-foreach ([$back, $crossConnect, $nat, $balancer, $ipsec, $wireguard] as $ci) {
+foreach ([$back, $crossConnect, $nat, $balancer, $applicationBalancer, $ipsec, $wireguard] as $ci) {
     example('lnkContactToFunctionalCI', ['functionalci_id' => $ci, 'contact_id' => $team]);
     example('lnkDocumentToFunctionalCI', ['functionalci_id' => $ci, 'document_id' => $document]);
     example('lnkApplicationSolutionToFunctionalCI', ['functionalci_id' => $ci, 'applicationsolution_id' => $application]);

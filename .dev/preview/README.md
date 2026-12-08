@@ -27,6 +27,8 @@ port 443 and two targets on port 8443, one with weight zero. **Orders administra
 uses HTTP on port 8080 at the same listener address and shares the first target endpoint.
 Use **Impacts** on the balancer to follow its rules and their targets. From a target,
 use **Depends on** to follow its rule back to the balancer.
+Open **Frankfurt Demo Application Load Balancer** to see its public frontend and private transit LANs.
+Its listener address is **203.0.113.66** and its backend address is **10.77.7.24**.
 Open **Frankfurt Classic A** in **Demo VDC Frankfurt** to see its TeemIP address
 and the transit NIC on **Frankfurt Demo VM**. **Frankfurt Classic B** has no members.
 The VM's management NIC belongs to neither balancer.
