@@ -1,5 +1,11 @@
 <?php
-/** Verify that preparing an IONOS release preserves the external Cloud dependency. */
+
+/**
+ * Verify that preparing an IONOS release preserves the external Cloud dependency.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
 
 declare(strict_types=1);
 

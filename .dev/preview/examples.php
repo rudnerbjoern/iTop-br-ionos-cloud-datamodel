@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * Populate the local iTop preview with sample IONOS cloud resources.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
+
 declare(strict_types=1);
 
 require '/var/www/html/approot.inc.php';
@@ -10,7 +17,20 @@ if (MetaModel::GetConfig()->Get('db_name') !== 'itop_cloud_preview'
     throw new RuntimeException('Unexpected preview installation.');
 }
 
-/** Return the existing example or create it with its initial field values. */
+/**
+ * Find a preview object by its key or insert it using the initial field values.
+ *
+ * On replay, fill selected empty fields. For a matching DBServer fixture, also refresh
+ * its software reference and normalize the legacy MariaDB demo name.
+ *
+ * @param string $class iTop class of the preview object.
+ * @param array<string,mixed> $key Attribute values that together identify the fixture.
+ * @param array<string,mixed> $defaults Optional initial values. Key fields take precedence on insertion.
+ *     For an existing DBServer, supply name, status and software_id for the refresh.
+ * @return int Persistent ID of the existing or inserted object.
+ * @throws RuntimeException If the key matches multiple objects.
+ * @throws CoreCannotSaveObjectException If iTop rejects insertion or update of the fixture.
+ */
 function example(string $class, array $key, array $defaults = []): int
 {
     $query = new DBObjectSearch($class);
@@ -51,7 +71,24 @@ function example(string $class, array $key, array $defaults = []): int
     return (int) $row->GetKey();
 }
 
-/** Seed one synthetic managed NAS and its export, preserving existing objects on replay. */
+/**
+ * Seed a managed NAS cluster and its NFS export and print their persistent IDs.
+ *
+ * Use a TeemIP IPv4Address when the installed CloudNAS model exposes ipaddress_id.
+ * Otherwise store the IPv4 literal in address. Repeated runs reuse the cluster and export.
+ *
+ * @param array{org_id:int} $owner Organization key for the cluster and, with TeemIP, its service address.
+ * @param int $cloud ID of the Cloud that owns the cluster.
+ * @param int $lan ID of the service LAN in that Cloud.
+ * @param string $host IPv4 service address in dotted-decimal notation.
+ * @param string $clusterUuid Provider resource ID identifying the cluster within its Cloud.
+ * @param array<string,mixed> $cluster Cluster attributes, including the name printed in the preview output.
+ * @param string $shareUuid Provider resource ID identifying the file system within this NAS.
+ * @param array<string,mixed> $share File system attributes. These can override the default name and export path.
+ * @return void
+ * @throws RuntimeException If a fixture lookup matches multiple objects.
+ * @throws CoreCannotSaveObjectException If iTop rejects a fixture write.
+ */
 function exampleCloudNas(
     array $owner,
     int $cloud,

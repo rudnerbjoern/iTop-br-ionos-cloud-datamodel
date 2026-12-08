@@ -1,5 +1,11 @@
 <?php
-/** French labels for IONOS Cloud inventory. */
+
+/**
+ * French labels for IONOS Cloud inventory.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
 
 Dict::Add('FR FR', 'French', 'Français', [
     'Cloud:IONOS' => 'IONOS',

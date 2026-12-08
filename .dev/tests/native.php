@@ -1,5 +1,11 @@
 <?php
-/** Validate the bundle descriptor, module registration and iTop data model schemas. */
+
+/**
+ * Validate the bundle descriptor, module registration and iTop data model schemas.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
 
 declare(strict_types=1);
 
@@ -28,9 +34,12 @@ final class RegistrationCapture
     public static array $metadata = [];
 
     /**
-     * Save the metadata for the registered module.
+     * Capture the most recent module registration for the native setup assertions.
      *
-     * @param array<string,mixed> $metadata Setup parameters for the module.
+     * @param string $file Registration file path supplied by iTop's setup interface.
+     * @param string $id Module identifier and version supplied by the same interface.
+     * @param array<string,mixed> $metadata Registration properties saved for inspection by the test.
+     * @return void
      */
     public static function AddModule(string $file, string $id, array $metadata): void
     {
