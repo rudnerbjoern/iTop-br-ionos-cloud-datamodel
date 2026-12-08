@@ -29,6 +29,12 @@ Use **Impacts** on the balancer to follow its rules and their targets. From a ta
 use **Depends on** to follow its rule back to the balancer.
 Open **Frankfurt Demo Application Load Balancer** to see its public frontend and private transit LANs.
 Its listener address is **203.0.113.66** and its backend address is **10.77.7.24**.
+Under **Forwarding rules**, open **Orders public HTTP** (port 80). Its first HTTP rule redirects requests for
+`legacy-orders.example.org` to `https://orders.example.org/` with status 301. Its second rule forwards the remaining requests to **Frankfurt Orders Pool**.
+On **Orders public HTTPS** (port 443), the first HTTP rule answers `GET /ready` with status 200.
+The second rule forwards to the same group. Open the group's **Used by** tab to see both forwarding actions.
+The group has two members on port 8080. Both link to their TeemIP addresses.
+**10.77.7.71** has weight 100 and **10.77.7.72** has weight 0 with maintenance enabled.
 Open **Frankfurt Classic A** in **Demo VDC Frankfurt** to see its TeemIP address
 and the transit NIC on **Frankfurt Demo VM**. **Frankfurt Classic B** has no members.
 The VM's management NIC belongs to neither balancer.
