@@ -1,0 +1,18 @@
+{
+  "plugins": [
+    "@prettier/plugin-xml"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "*.xml"
+      ],
+      "options": {
+        "parser": "xml",
+        "printWidth": 120,
+        "xmlSelfClosingSpace": false,
+        "xmlWhitespaceSensitivity": "preserve"
+      }
+    }
+  ]
+}

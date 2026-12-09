@@ -39,6 +39,8 @@ Open **Frankfurt Classic A** in **Demo VDC Frankfurt** to see its TeemIP address
 and the transit NIC on **Frankfurt Demo VM**. **Frankfurt Classic B** has no members.
 The VM's management NIC belongs to neither balancer.
 
+Open **Frankfurt Demo VM** to see its **Frankfurt VM baseline** group. Its transit NIC lists **Frankfurt transit ingress**. The management NIC has no direct group assignment and has its own ICMP rule. The transit group's **HTTPS from partner network** rule shows the external source prefix and port 443.
+
 Open **Frankfurt Shared Services** under Private Cross Connects to see two private LANs,
 each numbered `1` in its own Frankfurt VDC.
 
