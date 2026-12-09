@@ -48,7 +48,8 @@ function example(string $class, array $key, array $defaults = []): int
         }
         $row->DBInsert();
     } else {
-        foreach (['move2production', 'description', 'hostname', 'dns_name', 'capacity_gib', 'cloud_lan_id', 'ipaddress_id', 'ionos_database_version', 'ionos_instance_count'] as $field) {
+        foreach (['move2production', 'description', 'hostname', 'dns_name', 'capacity_gib', 'cloud_lan_id', 'ipaddress_id', 'ionos_database_version', 'ionos_instance_count',
+            'backup_location', 'backup_retention_days', 'snapshot_hours_utc'] as $field) {
             if (isset($defaults[$field]) && MetaModel::GetAttributeDef($class, $field)->IsNull($row->Get($field))) {
                 $row->Set($field, $defaults[$field]);
             }
@@ -191,6 +192,7 @@ $mariaDb = example('CloudDatabaseService', $owner + [
     'name' => 'Frankfurt Demo Managed Database', 'location_id' => $location, 'status' => 'production',
     'move2production' => '2025-02-04', 'description' => 'Managed database service for the Frankfurt demo ordering application.',
     'cloud_lan_id' => $back, 'ipaddress_id' => $mariaDbIp,
+    'backup_location' => 'eu-central-2', 'backup_retention_days' => 30,
     'dns_name' => 'orders.mariadb.de-fra.example.org', 'ionos_database_version' => '11.4', 'ionos_instance_count' => 3,
 ]);
 $mariaDbSoftware = example('Software', ['name' => 'MariaDB', 'version' => '11.4', 'vendor' => 'MariaDB', 'type' => 'DBServer']);
@@ -217,6 +219,7 @@ foreach ([
         'name' => "Frankfurt Demo PostgreSQL $workload", 'location_id' => $location, 'status' => 'production',
         'move2production' => '2025-03-03', 'description' => "Managed PostgreSQL cluster for $workload.",
         'cloud_lan_id' => $back, 'ipaddress_id' => $ipAddress,
+        'backup_location' => 'eu-central-2', 'backup_retention_days' => 14,
         'ionos_database_version' => '16', 'ionos_instance_count' => 2,
     ]);
     $engine = example('DBServer', $owner + ['system_id' => $service], [
@@ -232,6 +235,7 @@ $mongo = example('CloudDatabaseService', $owner + ['provider_id' => $provider, '
     'provider_resource_id' => '0dd9ab34-a41a-4022-aacb-9ea0705cb780'], [
     'name' => 'Frankfurt Demo MongoDB Catalog', 'status' => 'production', 'location_id' => $location,
     'cloud_lan_id' => $back, 'ipaddress_id' => $mongoIp, 'dns_name' => 'catalog.mongodb.de-fra.example.org',
+    'backup_location' => 'eu-central-2', 'backup_retention_days' => 7,
     'ionos_database_version' => '8.0', 'ionos_instance_count' => 1, 'move2production' => '2025-03-10',
     'description' => 'Single-instance MongoDB cluster for the demonstration product catalog.',
 ]);
@@ -247,6 +251,8 @@ $valkey = example('CloudDatabaseService', $owner + ['provider_id' => $provider, 
     'name' => 'Frankfurt Demo Session Cache', 'status' => 'production', 'location_id' => $location,
     'cloud_lan_id' => $back, 'ipaddress_id' => $valkeyIp,
     'dns_name' => '2c1fe3f7-d86e-4894-be58-652fa93c41e7.in-memory-db.de-fra.example.org',
+    'backup_location' => 'eu-central-2', 'backup_retention_days' => 30,
+    'snapshot_hours_utc' => '00:00, 08:00, 16:00',
     'ionos_database_version' => '8.1', 'ionos_instance_count' => 3, 'move2production' => '2025-10-14',
     'description' => 'Valkey cluster with a primary and two passive replicas for application sessions.',
 ]);
