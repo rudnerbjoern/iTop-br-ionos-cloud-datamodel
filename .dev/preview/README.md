@@ -47,7 +47,7 @@ Open **Frankfurt Demo VM** to see its **Frankfurt VM baseline** group. Its trans
 Open **Frankfurt Shared Services** under Private Cross Connects to see two private LANs,
 each numbered `1` in its own Frankfurt VDC.
 
-Open **Configuration Management** → **Overview** and select the Cloud NAS badge.
+Open **Configuration Management > Cloud infrastructure > Storage and backup** and select the Cloud NAS badge.
 **Frankfurt Application NAS** belongs to **Demo VDC Frankfurt** on **Frankfurt Application LAN**.
 **Frankfurt Services NAS** belongs to **Demo VDC Frankfurt Services** on **Frankfurt Services LAN**.
 Their service addresses are **10.77.1.40** and **10.77.1.41**, respectively.

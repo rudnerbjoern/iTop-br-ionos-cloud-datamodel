@@ -1,83 +1,25 @@
-# IONOS Cloud data model for iTop
+# IONOS Cloud in iTop
 
-This extension adds IONOS-specific inventory to the provider-neutral Cloud data
-model for iTop 3.3. The IONOS collector uses both modules to import virtual
-datacenters, virtual machines, LANs, NAT and VPN gateways, and network load balancers.
+Your CMDB says “MariaDB.” Before a maintenance window, you also want to know **which version runs there and how many instances the cluster contains**. This extension puts those IONOS details on the managed service in iTop, alongside its LAN, endpoint and database server. It does the same for the provider details that matter on datacenters, VMs and VPN gateways.
 
-See the [shared cloud inventory architecture](https://github.com/rudnerbjoern/iTop-br-cloud-datamodel/blob/main/docs/architecture/README.md) for the boundaries between the base model, this extension and the collector.
+![Example IONOS service in Frankfurt. The orders database runs MariaDB 11.4 across three instances.](docs/images/ionos-service.svg)
+
+[See what the extension adds](#what-ionos-adds-to-your-inventory) · [Install for iTop 3.3](#installation) · [Download the extension](https://github.com/rudnerbjoern/iTop-br-ionos-cloud-datamodel/releases)
+
+## What IONOS adds to your inventory
+
+**One cluster, one service record.** The example above appears as a single **Cloud database service** with a database version and an instance count that includes the primary. Open its **Software** tab to reach the logical **DB Server** and its documented schemas. The people preparing a database upgrade and the people tracing a network dependency can start from the same record.
+
+Three other places are worth exploring under **Configuration Management → Cloud infrastructure**:
+
+- On a **Cloud**, **Additional access protection** tells you whether IONOS requires additional authentication for the virtual datacenter. An **Unknown** value makes a gap in the inventory visible.
+- On a **Virtual Machine**, **IONOS server type** sits alongside its provider resource ID and hostname. Follow the hosting Cloud to identify its datacenter.
+- On an **IPsec** or **WireGuard gateway**, **IONOS tier** shows the service level, including high availability where reported. From there you can inspect the endpoint and the gateway's tunnels or peers.
 
 ## Installation
 
-1. Install the Cloud data model from the separate `iTop-br-cloud-datamodel`
-   project. The required runtime module is `br-cloud-datamodel` version
-   `0.3.0` or later. That project also provides the optional TeemIP bridge.
-2. Extract the IONOS release ZIP and copy its outer `br-ionos-cloud-datamodel/`
-   directory, containing `extension.xml`, into `<itop>/extensions/`.
-3. Run iTop Setup and select the IONOS extension.
+1. Install the provider-neutral [Cloud data model](https://github.com/rudnerbjoern/iTop-br-cloud-datamodel#installation) on iTop 3.3. It supplies the dashboard, classes and relationships used by this extension.
+2. Download the [IONOS release ZIP](https://github.com/rudnerbjoern/iTop-br-ionos-cloud-datamodel/releases). Copy its outer `br-ionos-cloud-datamodel/` directory, including `extension.xml`, into `<itop>/extensions/`. Run iTop Setup and select **IONOS Cloud data model**.
+3. On a fresh installation, optional sample data creates the **IONOS** provider organization and its Compute locations. In an existing CMDB, reuse your provider and locations. For imports, name each provider location with its exact API code, such as `de/fra`.
 
-## IONOS datacenter attributes
-
-`Cloud.ionos_sec_auth_protection` records whether the IONOS VDC requires
-additional authentication. It defaults to **Unknown**.
-
-## IONOS virtual machines
-
-The neutral `VirtualMachine.provider_resource_id` holds the IONOS server UUID.
-The IONOS section of the VM shows its server type. The linked Cloud holds the
-virtual datacenter UUID in its own `provider_resource_id`. Native CPU and RAM
-fields show the reported core count and memory in MB. A manual reservation can
-leave the provider ID and server type empty. iTop tracks the import on its replica.
-
-## Managed database services
-
-Open a MariaDB or PostgreSQL service to see its reported **Database version** and
-**Instance count** alongside the engine. The count includes the primary and
-all secondary instances. A three-instance cluster has one managed service
-and one logical iTop database server. An unreported value stays blank.
-The service's **Network** section shows its Cloud LAN, host address and DNS name.
-
-In the database server's **DB schemas** tab, PostgreSQL shows the database
-name returned with the regional cluster's provisioning credentials. Additional
-databases can be documented manually on the same server.
-
-## NAT gateways and network load balancers
-
-NAT gateways, their LAN attachments, network load balancers and their address
-assignments use the neutral Cloud classes and the optional TeemIP bridge.
-iTop tracks each imported record through its synchronization replica.
-
-## VPN gateways
-
-The collector synchronizes the IONOS service tier of VPN gateways.
-Open the gateway's Cloud to view its native iTop location.
-The Cloud and IONOS gateway ID identify the gateway across both classes.
-`CloudIpsecGateway` records the IKE version. `CloudWireGuardGateway` records
-the listen port and links its interface addresses.
-iTop tracks the gateway, LAN attachments, LAN addresses and interface
-addresses through the replicas of their respective synchronization sources.
-
-## Optional provider and location samples
-
-When installing a fresh iTop instance with the IONOS module, enable sample data to create the provider
-organization `IONOS` (code `IONOS`) and its 11 public Compute API locations.
-Each location uses its exact API identifier as its name, including `de/fra`,
-`de/fra/1` and `de/fra/2`. City and country describe the location. Multiple
-identifiers can refer to the same city. The snapshot was checked on
-2026-11-26 against the [IONOS Cloud API location catalog](https://docs.ionos.com/cloud/api-reference/cloud-api-v6/locations/get-locations).
-
-The XML uses local source identifiers. iTop assigns the database keys and
-resolves each location's organization reference during setup. Existing CMDBs
-with provider records should keep sample loading disabled and use their own
-records. iTop's initial sample import can create duplicates if matching records
-already exist. Ordinary upgrades do not refresh this snapshot.
-
-## Development
-
-See [local checks](.dev/tests/README.md) and [release preparation](scripts/README.md).
-Run the Markdown and spelling checks from the repository root:
-
-```sh
-npm ci --cache .tmp/npm-cache
-npm run lint:md
-npm run lint:spelling
-```
+You can maintain the fields manually as soon as Setup finishes. To have your account populate them, use version 0.4.0 or later of both model extensions and connect the collector. [Set up the IONOS collector](https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector#configuration)
