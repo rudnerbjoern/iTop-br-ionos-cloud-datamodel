@@ -49,7 +49,7 @@ function example(string $class, array $key, array $defaults = []): int
         $row->DBInsert();
     } else {
         foreach (['move2production', 'description', 'hostname', 'dns_name', 'capacity_gib', 'cloud_lan_id', 'ipaddress_id', 'ionos_database_version', 'ionos_instance_count',
-            'backup_location', 'backup_retention_days', 'snapshot_hours_utc'] as $field) {
+            'backup_location', 'backup_retention_days', 'snapshot_hours_utc', 'backup_unit_id'] as $field) {
             if (isset($defaults[$field]) && MetaModel::GetAttributeDef($class, $field)->IsNull($row->Get($field))) {
                 $row->Set($field, $defaults[$field]);
             }
@@ -362,15 +362,26 @@ example('CloudClassicLoadBalancer', $cloud + ['provider_resource_id' => 'b051ddc
         'description' => 'Second balancer available for the application, currently without member interfaces.',
         'dhcp' => true, 'ip_address_id' => example('IPv4Address', ['subnet_id' => $subnet, 'ip' => '203.0.113.65'], $owner)]);
 example('lnkCloudClassicLoadBalancerToLogicalInterface', ['load_balancer_id' => $classic, 'logicalinterface_id' => $transitNic]);
+$applicationBackup = example('CloudBackupUnit', $owner + ['provider_resource_id' => 'f32e9845-1057-49ca-a556-5a9ee16737af'],
+    ['name' => 'Application backups', 'email' => 'backups@example.org', 'status' => 'production',
+        'move2production' => '2024-03-15', 'description' => 'Backup unit selected when provisioning the application disks.']);
+$archiveBackup = example('CloudBackupUnit', $owner + ['provider_resource_id' => '5b0d5fdf-ec04-4ac7-a500-98129cd095a4'],
+    ['name' => 'Archive backups', 'status' => 'production', 'move2production' => '2024-03-18',
+        'description' => 'Backup unit available to the customer for future archive volumes.']);
 $dataDisk = example('CloudBlockVolume', $cloud + ['provider_resource_id' => '20db1189-d878-4f4b-936d-f3931baf88ab'],
-    $owner + ['name' => 'Frankfurt application data', 'capacity_gb' => 80, 'storage_class' => 'SSD',
+    $owner + ['name' => 'Frankfurt application data', 'backup_unit_id' => $applicationBackup, 'capacity_gb' => 80, 'storage_class' => 'SSD',
         'status' => 'production', 'move2production' => '2024-03-19',
         'description' => 'Detachable data disk for the application on the Frankfurt demo VM.']);
 example('lnkCloudBlockVolumeToVirtualMachine', ['volume_id' => $dataDisk, 'virtualmachine_id' => $vm]);
 example('CloudBlockVolume', $cloud + ['provider_resource_id' => 'be613897-200f-4030-bc9f-b9e63f4712b1'],
-    $owner + ['name' => 'Frankfurt spare volume', 'capacity_gb' => 160, 'storage_class' => 'HDD',
+    $owner + ['name' => 'Frankfurt spare volume', 'backup_unit_id' => $applicationBackup, 'capacity_gb' => 160, 'storage_class' => 'HDD',
         'status' => 'production', 'move2production' => '2024-03-20',
         'description' => 'Spare volume held in the Frankfurt VDC and available for attachment.']);
+$scratchDisk = example('CloudBlockVolume', $cloud + ['provider_resource_id' => 'd58eda2f-b72d-4cfd-a9b2-ab7a35a17543'],
+    $owner + ['name' => 'Frankfurt scratch volume', 'capacity_gb' => 40, 'storage_class' => 'HDD',
+        'status' => 'production', 'move2production' => '2024-03-21',
+        'description' => 'Temporary workspace provisioned without a backup unit.']);
+echo "Backup units: Application backups $applicationBackup, Archive backups $archiveBackup; application volume $dataDisk, scratch volume $scratchDisk.\n";
 // Shared operational context for the Frankfurt network examples.
 $team = example('Team', $owner + ['name' => 'Frankfurt Demo Network Operations']);
 $document = example('DocumentWeb', $owner + ['name' => 'Frankfurt Demo Network Runbook'],
