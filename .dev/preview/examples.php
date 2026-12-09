@@ -310,6 +310,15 @@ example('CloudVpnGatewayLanAddress', ['attachment_id' => $vpnLan, 'ipaddress_id'
 $wireguard = example('CloudWireGuardGateway', $cloud + ['provider_resource_id' => '91af3980-6c79-493a-abce-deaa717d4b9e'],
     $owner + ['name' => 'Frankfurt Demo WireGuard', 'move2production' => '2024-04-15',
         'description' => 'Provides a WireGuard endpoint for remote access to the Frankfurt environment.', 'ionos_tier' => 'STANDARD_HA', 'listen_port' => 51820, 'public_endpoint_id' => $ip]);
+example('CloudIpsecTunnel', ['vpn_gateway_id' => $ipsec, 'provider_resource_id' => 'cc2a44d4-ce20-47aa-aa95-c77275cd8ace'], [
+    'name' => 'Frankfurt branch tunnel', 'description' => 'Connects the transit LAN to the branch office over IPsec.',
+    'endpoint_host' => 'branch-vpn.example.org', 'local_cidrs' => '10.77.7.0/24', 'remote_cidrs' => '198.51.100.0/24',
+]);
+example('CloudWireGuardPeer', ['vpn_gateway_id' => $wireguard, 'provider_resource_id' => '9614d15b-4d05-4d59-93ff-bc0536e7d389'], [
+    'name' => 'Frankfurt remote peer', 'description' => 'Provides dual-stack WireGuard access for the remote office.',
+    'endpoint_host' => 'remote-vpn.example.org', 'endpoint_port' => 51820,
+    'remote_cidrs' => "198.51.100.0/24\n2001:db8:1::/64",
+]);
 $interfaceIp = example('IPv4Address', ['subnet_id' => $transitSubnet, 'ip' => '10.77.7.31'], $owner);
 example('CloudVpnGatewayInterfaceAddress', ['vpn_gateway_id' => $wireguard, 'ipaddress_id' => $interfaceIp]);
 example('CloudNetworkLoadBalancerBackendAddress', ['load_balancer_id' => $balancer, 'ipaddress_id' => $backendIp]);
