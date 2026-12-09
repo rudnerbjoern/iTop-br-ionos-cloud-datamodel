@@ -327,8 +327,26 @@ $vm = example('VirtualMachine', ['virtualhost_id' => $vdc, 'provider_resource_id
         'description' => 'Runs the application service in the Frankfurt virtual datacenter.', 'ionos_server_type' => 'ENTERPRISE']);
 $transitNic = example('LogicalInterface', ['virtualmachine_id' => $vm, 'provider_resource_id' => 'f71c04b8-8ee8-48df-a1e6-b821504e31dc'],
     ['name' => 'Frankfurt Demo VM transit NIC', 'macaddress' => '02:00:5e:10:07:01', 'cloud_lan_id' => $back]);
-example('LogicalInterface', ['virtualmachine_id' => $vm, 'provider_resource_id' => '343b1ccc-9e97-4bf1-8cda-7669224e5e07'],
+$managementNic = example('LogicalInterface', ['virtualmachine_id' => $vm, 'provider_resource_id' => '343b1ccc-9e97-4bf1-8cda-7669224e5e07'],
     ['name' => 'Frankfurt Demo VM management NIC', 'macaddress' => '02:00:5e:10:07:02', 'cloud_lan_id' => $back]);
+$vmGroup = example('CloudSecurityGroup', $cloud + ['provider_resource_id' => '6f8cab2d-bdbc-444a-b00e-4ab80ce21456'],
+    $owner + ['name' => 'Frankfurt VM baseline', 'status' => 'production', 'move2production' => '2025-03-19',
+        'description' => 'Assigned directly to the Frankfurt demo VM.']);
+$nicGroup = example('CloudSecurityGroup', $cloud + ['provider_resource_id' => '0cca02e7-ec6b-4745-b03f-523334524777'],
+    $owner + ['name' => 'Frankfurt transit ingress', 'status' => 'production', 'move2production' => '2025-03-19',
+        'description' => 'Assigned directly to the transit interface.']);
+example('lnkCloudSecurityGroupToVirtualMachine', ['security_group_id' => $vmGroup, 'virtualmachine_id' => $vm]);
+example('lnkCloudSecurityGroupToLogicalInterface', ['security_group_id' => $nicGroup, 'logicalinterface_id' => $transitNic]);
+example('CloudFirewallRule', ['security_group_id' => $nicGroup, 'provider_resource_id' => '0011263a-faca-4777-a2d4-04279905fb35'],
+    ['name' => 'HTTPS from partner network', 'direction' => 'ingress', 'protocol' => 'tcp', 'ip_version' => 'ipv4',
+        'source_ip' => '198.51.100.0/24', 'port_range_start' => 443, 'port_range_end' => 443]);
+example('CloudFirewallRule', ['logicalinterface_id' => $transitNic, 'provider_resource_id' => 'a27fd1ca-4955-40f3-b3f0-075d2998122b'],
+    ['name' => 'Outbound DNS', 'direction' => 'egress', 'protocol' => 'udp', 'ip_version' => 'ipv4',
+        'port_range_start' => 53, 'port_range_end' => 53]);
+example('CloudFirewallRule', ['logicalinterface_id' => $managementNic, 'provider_resource_id' => '54a4ea30-48f0-4281-a5bb-4a2d39854043'],
+    ['name' => 'Management echo requests', 'direction' => 'ingress', 'protocol' => 'icmp', 'ip_version' => 'ipv4',
+        'icmp_type' => 8, 'icmp_code' => 0]);
+
 $classic = example('CloudClassicLoadBalancer', $cloud + ['provider_resource_id' => 'fb948f38-b018-455e-96db-b66111fa6df8'],
     $owner + ['name' => 'Frankfurt Classic A', 'status' => 'production', 'move2production' => '2025-03-20',
         'description' => 'Balances traffic to the transit interface of the Frankfurt demo VM.',

@@ -1,166 +1,216 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<itop_design version="3.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://rudnerbjoern.github.io/iTop-schema/3.3/itop_design.xsd">
-  <classes>
-    <class id="Cloud" _delta="must_exist">
-      <fields>
-        <field id="ionos_sec_auth_protection" xsi:type="AttributeEnum" _delta="define">
-          <values>
-            <value id="unknown"><code>unknown</code></value>
-            <value id="yes"><code>yes</code></value>
-            <value id="no"><code>no</code></value>
-          </values>
-          <sql>ionos_sec_auth_protection</sql>
-          <default_value>unknown</default_value>
-          <is_null_allowed>false</is_null_allowed>
-        </field>
-      </fields>
-      <presentation>
-        <details>
-          <items>
-            <item id="col:col1" _delta="must_exist">
-              <items>
-                <item id="fieldset:Cloud:IONOS" _delta="define">
-                  <rank>40</rank>
-                  <items>
-                    <item id="ionos_sec_auth_protection"><rank>10</rank></item>
-                  </items>
-                </item>
-              </items>
-            </item>
-          </items>
-        </details>
-      </presentation>
-    </class>
-    <class id="CloudDatabaseService" _delta="must_exist">
-      <fields>
-        <field id="ionos_database_version" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_database_version</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-        <field id="ionos_instance_count" xsi:type="AttributeInteger" _delta="define">
-          <sql>ionos_instance_count</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-      </fields>
-      <presentation>
-        <details>
-          <items>
-            <item id="col:col1" _delta="must_exist">
-              <items>
-                <item id="fieldset:Virtualization:moreinfo" _delta="must_exist">
-                  <items>
-                    <item id="ionos_database_version" _delta="define"><rank>31</rank></item>
-                    <item id="ionos_instance_count" _delta="define"><rank>32</rank></item>
-                  </items>
-                </item>
-              </items>
-            </item>
-          </items>
-        </details>
-        <search>
-          <items>
-            <item id="ionos_database_version" _delta="define"><rank>81</rank></item>
-            <item id="ionos_instance_count" _delta="define"><rank>82</rank></item>
-          </items>
-        </search>
-        <list>
-          <items>
-            <item id="ionos_database_version" _delta="define"><rank>51</rank></item>
-            <item id="ionos_instance_count" _delta="define"><rank>52</rank></item>
-          </items>
-        </list>
-      </presentation>
-    </class>
-    <class id="VirtualMachine" _delta="must_exist">
-      <fields>
-        <field id="ionos_server_type" xsi:type="AttributeString" _delta="define">
-          <sql>ionos_server_type</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-      </fields>
-      <presentation>
-        <details>
-          <items>
-            <item id="col:col1" _delta="must_exist">
-              <items>
-                <item id="fieldset:Cloud:IONOS" _delta="define">
-                  <rank>40</rank>
-                  <items>
-                    <item id="ionos_server_type"><rank>10</rank></item>
-                  </items>
-                </item>
-              </items>
-            </item>
-          </items>
-        </details>
-      </presentation>
-    </class>
-    <class id="CloudVpnGateway" _delta="must_exist">
-      <fields>
-        <field id="ionos_tier" xsi:type="AttributeEnum" _delta="define">
-          <sort_type>rank</sort_type>
-          <values>
-            <value id="STANDARD"><code>STANDARD</code><rank>10</rank></value>
-            <value id="STANDARD_HA"><code>STANDARD_HA</code><rank>20</rank></value>
-            <value id="ENHANCED"><code>ENHANCED</code><rank>30</rank></value>
-            <value id="ENHANCED_HA"><code>ENHANCED_HA</code><rank>40</rank></value>
-            <value id="PREMIUM"><code>PREMIUM</code><rank>50</rank></value>
-            <value id="PREMIUM_HA"><code>PREMIUM_HA</code><rank>60</rank></value>
-          </values>
-          <sql>ionos_tier</sql>
-          <default_value/>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-      </fields>
-      <presentation>
-        <details>
-          <items>
-            <item id="col:col1" _delta="must_exist">
-              <items>
-                <item id="fieldset:Virtualization:moreinfo" _delta="must_exist">
-                  <items>
-                    <item id="ionos_tier" _delta="define"><rank>50</rank></item>
-                  </items>
-                </item>
-              </items>
-            </item>
-          </items>
-        </details>
-      </presentation>
-    </class>
-    <class id="CloudIpsecGateway" _delta="must_exist">
-      <presentation>
-        <details>
-          <items>
-            <item id="col:col1" _delta="must_exist">
-              <items>
-                <item id="fieldset:Virtualization:moreinfo" _delta="must_exist">
-                  <items>
-                    <item id="ionos_tier" _delta="define"><rank>50</rank></item>
-                  </items>
-                </item>
-              </items>
-            </item>
-          </items>
-        </details>
-      </presentation>
-    </class>
-    <class id="CloudWireGuardGateway" _delta="must_exist">
-      <presentation>
-        <details>
-          <items>
-            <item id="col:col1" _delta="must_exist">
-              <items>
-                <item id="fieldset:Virtualization:moreinfo" _delta="must_exist">
-                  <items>
-                    <item id="ionos_tier" _delta="define"><rank>50</rank></item>
-                  </items>
-                </item>
-              </items>
-            </item>
-          </items>
-        </details>
-      </presentation>
-    </class>
-  </classes>
+<itop_design
+    version="3.3"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="https://rudnerbjoern.github.io/iTop-schema/3.3/itop_design.xsd"
+>
+    <classes>
+        <class id="Cloud" _delta="must_exist">
+            <fields>
+                <field id="ionos_sec_auth_protection" xsi:type="AttributeEnum" _delta="define">
+                    <values>
+                        <value id="unknown">
+                            <code>unknown</code>
+                        </value>
+                        <value id="yes">
+                            <code>yes</code>
+                        </value>
+                        <value id="no">
+                            <code>no</code>
+                        </value>
+                    </values>
+                    <sql>ionos_sec_auth_protection</sql>
+                    <default_value>unknown</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+            </fields>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1" _delta="must_exist">
+                            <items>
+                                <item id="fieldset:Cloud:IONOS" _delta="define">
+                                    <rank>40</rank>
+                                    <items>
+                                        <item id="ionos_sec_auth_protection">
+                                            <rank>10</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                    </items>
+                </details>
+            </presentation>
+        </class>
+        <class id="CloudDatabaseService" _delta="must_exist">
+            <fields>
+                <field id="ionos_database_version" xsi:type="AttributeString" _delta="define">
+                    <sql>ionos_database_version</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="ionos_instance_count" xsi:type="AttributeInteger" _delta="define">
+                    <sql>ionos_instance_count</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+            </fields>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1" _delta="must_exist">
+                            <items>
+                                <item id="fieldset:Virtualization:moreinfo" _delta="must_exist">
+                                    <items>
+                                        <item id="ionos_database_version" _delta="define">
+                                            <rank>31</rank>
+                                        </item>
+                                        <item id="ionos_instance_count" _delta="define">
+                                            <rank>32</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="ionos_database_version" _delta="define">
+                            <rank>81</rank>
+                        </item>
+                        <item id="ionos_instance_count" _delta="define">
+                            <rank>82</rank>
+                        </item>
+                    </items>
+                </search>
+                <list>
+                    <items>
+                        <item id="ionos_database_version" _delta="define">
+                            <rank>51</rank>
+                        </item>
+                        <item id="ionos_instance_count" _delta="define">
+                            <rank>52</rank>
+                        </item>
+                    </items>
+                </list>
+            </presentation>
+        </class>
+        <class id="VirtualMachine" _delta="must_exist">
+            <fields>
+                <field id="ionos_server_type" xsi:type="AttributeString" _delta="define">
+                    <sql>ionos_server_type</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+            </fields>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1" _delta="must_exist">
+                            <items>
+                                <item id="fieldset:Cloud:IONOS" _delta="define">
+                                    <rank>40</rank>
+                                    <items>
+                                        <item id="ionos_server_type">
+                                            <rank>10</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                    </items>
+                </details>
+            </presentation>
+        </class>
+        <class id="CloudVpnGateway" _delta="must_exist">
+            <fields>
+                <field id="ionos_tier" xsi:type="AttributeEnum" _delta="define">
+                    <sort_type>rank</sort_type>
+                    <values>
+                        <value id="STANDARD">
+                            <code>STANDARD</code>
+                            <rank>10</rank>
+                        </value>
+                        <value id="STANDARD_HA">
+                            <code>STANDARD_HA</code>
+                            <rank>20</rank>
+                        </value>
+                        <value id="ENHANCED">
+                            <code>ENHANCED</code>
+                            <rank>30</rank>
+                        </value>
+                        <value id="ENHANCED_HA">
+                            <code>ENHANCED_HA</code>
+                            <rank>40</rank>
+                        </value>
+                        <value id="PREMIUM">
+                            <code>PREMIUM</code>
+                            <rank>50</rank>
+                        </value>
+                        <value id="PREMIUM_HA">
+                            <code>PREMIUM_HA</code>
+                            <rank>60</rank>
+                        </value>
+                    </values>
+                    <sql>ionos_tier</sql>
+                    <default_value/>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+            </fields>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1" _delta="must_exist">
+                            <items>
+                                <item id="fieldset:Virtualization:moreinfo" _delta="must_exist">
+                                    <items>
+                                        <item id="ionos_tier" _delta="define">
+                                            <rank>50</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                    </items>
+                </details>
+            </presentation>
+        </class>
+        <class id="CloudIpsecGateway" _delta="must_exist">
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1" _delta="must_exist">
+                            <items>
+                                <item id="fieldset:Virtualization:moreinfo" _delta="must_exist">
+                                    <items>
+                                        <item id="ionos_tier" _delta="define">
+                                            <rank>50</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                    </items>
+                </details>
+            </presentation>
+        </class>
+        <class id="CloudWireGuardGateway" _delta="must_exist">
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1" _delta="must_exist">
+                            <items>
+                                <item id="fieldset:Virtualization:moreinfo" _delta="must_exist">
+                                    <items>
+                                        <item id="ionos_tier" _delta="define">
+                                            <rank>50</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                    </items>
+                </details>
+            </presentation>
+        </class>
+    </classes>
 </itop_design>
