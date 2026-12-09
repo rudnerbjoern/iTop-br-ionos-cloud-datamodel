@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="224" viewBox="0 0 880 224" role="img" aria-labelledby="title description">
+  <title id="title">An IONOS managed database in iTop</title>
+  <desc id="description">Example record for an orders database. Its IONOS database version is 11.4 and it has three instances.</desc>
+  <defs>
+    <linearGradient id="back" x2="1" y2=".6">
+      <stop stop-color="#192F53" />
+      <stop offset="1" stop-color="#234B72" />
+    </linearGradient>
+    <linearGradient id="blue" x2=".45" y2="1">
+      <stop stop-color="#36B8F3" />
+      <stop offset="1" stop-color="#195BBC" />
+    </linearGradient>
+    <symbol id="managed-database-service" viewBox="0 0 48 48">
+      <use href="#cloud-silhouette" />
+      <g transform="translate(5 11) scale(.83)" filter="url(#motif-edge)">
+        <rect x="7" y="11" width="34" height="25" rx="0" fill="url(#blue)" />
+        <ellipse cx="24" cy="36" rx="17" ry="6" fill="#195BBC" />
+        <ellipse cx="24" cy="12" rx="17" ry="7" fill="#4EB9F6" />
+        <path d="M8 22q16 8 32 0m-32 9q16 8 32 0" fill="none" stroke="#9FDEFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+    </symbol>
+    <g id="cloud-silhouette">
+      <path d="M10 26a8 8 0 0 1-1.6-15.8A10.7 10.7 0 0 1 28.9 9a7.1 7.1 0 0 1 7.7 6.5 5.3 5.3 0 0 1-1 10.5Z" fill="#A2DFFC" stroke="#438DBB" stroke-width="1.7" stroke-linejoin="round" />
+    </g>
+    <filter id="motif-edge" x="-14%" y="-14%" width="128%" height="128%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="1.35" result="edge" />
+      <feFlood flood-color="white" />
+      <feComposite in2="edge" operator="in" />
+      <feMerge>
+        <feMergeNode />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <style>text{font-family:Segoe UI,Arial,sans-serif}.name{font-size:23px;font-weight:650;fill:white}.sub{font-size:16px;fill:#D1E6EA}</style>
+  <rect width="880" height="224" rx="12" fill="url(#back)" />
+  <circle cx="30" cy="202" r="147" fill="none" stroke="#35597E" />
+  <circle cx="30" cy="202" r="124" fill="none" stroke="#35597E" />
+  <use href="#managed-database-service" x="35" y="57" width="117" height="117" />
+  <text x="176" y="76" fill="#A6D7FF" font-size="16">Example managed service · Frankfurt</text>
+  <text x="173" y="125" fill="white" font-size="38" font-weight="650">Orders database</text>
+  <text x="176" y="158" class="sub">Cloud database service in iTop</text>
+  <path d="M524 37v150" stroke="#5581A4" />
+  <text x="559" y="67" class="sub">Database version</text>
+  <text x="558" y="101" class="name" font-size="26">MariaDB 11.4</text>
+  <text x="559" y="141" class="sub">Instance count</text>
+  <text x="558" y="175" class="name">3 including the primary</text>
+</svg>

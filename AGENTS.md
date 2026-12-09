@@ -50,6 +50,16 @@ For model changes in this workspace, update the persistent Docker preview on
 verify the changed behavior in the signed-in UI before handing it back.
 Preserve the existing preview records when refreshing the examples.
 
+## Docker acceptance
+
+For Cloud Docker acceptance, use the collector's existing
+`tests/Invoke-VdcSyncIntegration.ps1` with `-Variant Both`. Run the full suite
+once without TeemIP (Bare) and once with TeemIP (Bridge).
+Run both installed model suites and one collector import per profile. Before executing
+the full acceptance command, verify that it specifies `-Variant Both` without
+any `-...Only` switch. Use the same command after a correction. Run individual Docker
+scenarios only when the owner explicitly requests them.
+
 ## Release notes
 
 - `.github/release-notes.md` MUST contain only general installation instructions. Write them once and update them only when the installation procedure changes.
