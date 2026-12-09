@@ -22,6 +22,9 @@ On a fresh installation it creates the credentials in the IONOS checkout.
 Run the same command after a model change to compile the model, refresh Apache
 and add missing examples. The Frankfurt VDC includes a VM with a detachable data volume, a spare volume, LANs, gateways and
 a network load balancer with a public TeemIP listener and a private backend address.
+Open **Application backups** to see the application data disk and spare volume provisioned with that unit.
+**Archive backups** has an empty volume list. On **Frankfurt scratch volume**, the provisioning reference is empty.
+
 On **GH-3 Demo Network Load Balancer**, open **Orders HTTPS** to see a listener on
 port 443 and two targets on port 8443, one with weight zero. **Orders administration**
 uses HTTP on port 8080 at the same listener address and shares the first target endpoint.
