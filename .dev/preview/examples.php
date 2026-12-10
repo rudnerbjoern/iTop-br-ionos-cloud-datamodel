@@ -362,6 +362,15 @@ example('CloudClassicLoadBalancer', $cloud + ['provider_resource_id' => 'b051ddc
         'description' => 'Second balancer available for the application, currently without member interfaces.',
         'dhcp' => true, 'ip_address_id' => example('IPv4Address', ['subnet_id' => $subnet, 'ip' => '203.0.113.65'], $owner)]);
 example('lnkCloudClassicLoadBalancerToLogicalInterface', ['load_balancer_id' => $classic, 'logicalinterface_id' => $transitNic]);
+example('CloudObjectStorageBucket', ['provider_id' => $provider, 'owner_type' => 'contract',
+    'owner_identifier' => '83472901', 'name' => 'example-contract-archive'],
+    $owner + ['region' => 'eu-central-4', 'status' => 'production', 'move2production' => '2025-03-19',
+        'description' => 'Contract-owned archive for the Frankfurt demo applications.']);
+example('CloudObjectStorageBucket', ['provider_id' => $provider, 'owner_type' => 'user',
+    'owner_identifier' => '732e4c40e86368c5de87a87f0ef82909c6a9ec96d410193fe482504e7681787c',
+    'name' => 'example-user-exports'],
+    $owner + ['region' => 'eu-central-2', 'status' => 'production', 'move2production' => '2025-03-20',
+        'description' => 'User-owned storage for exported demo reports.']);
 $applicationBackup = example('CloudBackupUnit', $owner + ['provider_resource_id' => 'f32e9845-1057-49ca-a556-5a9ee16737af'],
     ['name' => 'Application backups', 'email' => 'backups@example.org', 'status' => 'production',
         'move2production' => '2024-03-15', 'description' => 'Backup unit selected when provisioning the application disks.']);
