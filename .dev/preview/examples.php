@@ -382,6 +382,30 @@ $scratchDisk = example('CloudBlockVolume', $cloud + ['provider_resource_id' => '
         'status' => 'production', 'move2production' => '2024-03-21',
         'description' => 'Temporary workspace provisioned without a backup unit.']);
 echo "Backup units: Application backups $applicationBackup, Archive backups $archiveBackup; application volume $dataDisk, scratch volume $scratchDisk.\n";
+// One renewal, two overlapping issues and an independent upload in the customer's certificate inventory.
+$certificateOwner = $owner + ['provider_id' => $provider, 'status' => 'production'];
+$certificateKey = ['provider_id' => $provider, 'org_id' => $owner['org_id']];
+$issuer = example('CloudCertificateProvider', $certificateKey + ['provider_resource_id' => 'f731ea8c-f2b6-4813-a3bd-2799ecae731a'],
+    $certificateOwner + ['name' => 'Demo ACME account', 'move2production' => '2025-01-02',
+        'description' => 'ACME account used by the example certificate renewal.']);
+$portalNames = ['common_name' => 'portal.example.org', 'subject_alternative_names' => 'www.example.org'];
+$renewal = example('CloudCertificateAutomation', $certificateKey + ['provider_resource_id' => '4abc6be2-055d-4430-b3ad-2fb302acda04'],
+    $certificateOwner + $portalNames + ['name' => 'Portal certificate renewal', 'certificate_provider_id' => $issuer,
+        'key_algorithm' => 'rsa2048', 'move2production' => '2025-01-03', 'description' => 'Automatic renewal for the example portal.']);
+$portalCertificate = $certificateOwner + $portalNames + ['automation_id' => $renewal];
+example('CloudCertificate', $certificateKey + ['provider_resource_id' => '2c252b9f-ddb9-4358-8efe-cb272e2657db'],
+    $portalCertificate + ['name' => 'Portal certificate 2025', 'valid_from' => '2025-01-03 00:00:00',
+        'valid_until' => '2026-01-03 23:59:59', 'serial_number' => '00:9A:01', 'move2production' => '2025-01-03',
+        'description' => 'Previous issue, still listed after its validity period.']);
+example('CloudCertificate', $certificateKey + ['provider_resource_id' => 'edd026e4-b48e-4abf-b496-6d3e76f042d2'],
+    $portalCertificate + ['name' => 'Portal certificate 2026', 'valid_from' => '2025-12-20 12:00:00',
+        'valid_until' => '2026-12-20 12:00:00', 'serial_number' => '00:9A:02', 'move2production' => '2025-12-20',
+        'description' => 'Renewed certificate for the example portal.']);
+example('CloudCertificate', $certificateKey + ['provider_resource_id' => '0fd285fc-cec7-461a-a2b9-1a89748f413b'],
+    $certificateOwner + ['name' => 'Uploaded mail certificate', 'common_name' => 'mail.example.org',
+        'valid_from' => '2026-01-18 00:00:00', 'valid_until' => '2027-01-18 00:00:00', 'serial_number' => '00:B4:19',
+        'move2production' => '2026-01-18', 'description' => 'Standalone certificate uploaded to Certificate Manager.']);
+echo "Certificate renewal $renewal has two issued certificates.\n";
 // Shared operational context for the Frankfurt network examples.
 $team = example('Team', $owner + ['name' => 'Frankfurt Demo Network Operations']);
 $document = example('DocumentWeb', $owner + ['name' => 'Frankfurt Demo Network Runbook'],

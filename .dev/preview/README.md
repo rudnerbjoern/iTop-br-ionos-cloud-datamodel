@@ -53,3 +53,6 @@ Open **Configuration Management > Cloud infrastructure > Storage and backup** an
 Their service addresses are **10.77.1.40** and **10.77.1.41**, respectively.
 Open the file systems tab on each NAS to compare the two **orders-archive** exports.
 Each export path is the UUID of its own share. The application export has a quota of 524288 MiB (512 GiB). The services export has a quota of zero (disabled).
+
+Open **Portal certificate renewal** to compare its two issued certificates.
+**Uploaded mail certificate** has its own validity period and no renewal configuration.
