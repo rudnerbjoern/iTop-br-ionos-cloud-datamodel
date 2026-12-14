@@ -331,6 +331,12 @@ example('CloudNetworkLoadBalancerBackendAddress', ['load_balancer_id' => $balanc
 $vm = example('VirtualMachine', ['virtualhost_id' => $vdc, 'provider_resource_id' => '40f853d7-e6d2-4f80-ae49-843e5f5fe8d5'],
     $owner + ['name' => 'Frankfurt Demo VM', 'hostname' => 'fra-app-01', 'move2production' => '2024-03-12',
         'description' => 'Runs the application service in the Frankfurt virtual datacenter.', 'ionos_server_type' => 'ENTERPRISE']);
+foreach (['617e0332-a7d1-47bb-a54d-1995b6958740' => '1', '7819c6eb-f646-4dcf-97da-6f9d419d138c' => '2'] as $gpuId => $slot) {
+    example('CloudGpu', ['virtualmachine_id' => $vm, 'provider_resource_id' => $gpuId],
+        $owner + ['name' => "Frankfurt compute GPU $slot", 'vendor' => 'NVIDIA', 'model' => 'A100',
+            'attachment_mode' => 'passthrough', 'status' => 'production', 'move2production' => '2025-03-19',
+            'description' => 'Accelerates parallel workloads on the Frankfurt demo VM.']);
+}
 $transitNic = example('LogicalInterface', ['virtualmachine_id' => $vm, 'provider_resource_id' => 'f71c04b8-8ee8-48df-a1e6-b821504e31dc'],
     ['name' => 'Frankfurt Demo VM transit NIC', 'macaddress' => '02:00:5e:10:07:01', 'cloud_lan_id' => $back]);
 $managementNic = example('LogicalInterface', ['virtualmachine_id' => $vm, 'provider_resource_id' => '343b1ccc-9e97-4bf1-8cda-7669224e5e07'],
