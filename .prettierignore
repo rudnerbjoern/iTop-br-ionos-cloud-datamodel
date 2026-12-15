@@ -1,0 +1,40 @@
+/.tmp/
+# JSON lock files, tool metadata and local data
+package-lock.json
+npm-shrinkwrap.json
+composer.lock
+**/.vscode/**/*.json
+**/.idea/**/*.json
+**/.tmp/**/*.json
+**/env-production*/**/*.json
+
+# Development scripts and frontend build outputs
+/eslint.config.mjs
+/.dev/ci/*.mjs
+**/.tmp/**/*.js
+**/env-production*/**/*.js
+**/.tmp/**/*.mjs
+**/env-production*/**/*.mjs
+**/.tmp/**/*.cjs
+**/env-production*/**/*.cjs
+**/.tmp/**/*.css
+**/env-production*/**/*.css
+**/.tmp/**/*.scss
+**/env-production*/**/*.scss
+
+# Read-only architecture reference
+/.dev/architecture-handbook/
+
+# Generated output and compiled iTop environments
+build/
+dist/
+generated/
+env-production/
+env-production-build/
+env-test/
+
+# Dependencies, upstream distributions and third-party sources
+node_modules/
+vendor/
+upstream/
+third-party/

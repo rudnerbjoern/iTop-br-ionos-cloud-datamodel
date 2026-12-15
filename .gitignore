@@ -56,3 +56,5 @@ backups/
 *.tar.gz
 *.tgz
 *.zip
+vendor/
+dist/

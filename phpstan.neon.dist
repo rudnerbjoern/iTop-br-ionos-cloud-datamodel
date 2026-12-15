@@ -1,0 +1,13 @@
+parameters:
+    level: 8
+    phpVersion: 80300
+    excludePaths:
+        - .dev/architecture-handbook/*
+    paths:
+        - .dev/tests/handbook/ExtensionStandard
+        - .dev/tests/handbook/check-dictionaries.php
+        - br-ionos-cloud-datamodel
+    scanFiles:
+        - .dev/tests/support/module-capture.php
+    scanDirectories:
+        - vendor/squizlabs/php_codesniffer/src

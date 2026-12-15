@@ -32,9 +32,11 @@ SetupInfo::SetSelectedModules($installed);
 foreach ((new ModelFactory($map->GetScannedModulesRootDirs()))->FindModules() as $module) {
     $name = $module->GetName();
     $versions[$name] = $module->GetVersion();
-    if (in_array($name, ['br-cloud-datamodel-storage', 'br-cloud-datamodel-storage-bridge-for-teemip'], true)
+    if (
+        in_array($name, ['br-cloud-datamodel-storage', 'br-cloud-datamodel-storage-bridge-for-teemip'], true)
         && \Combodo\iTop\Setup\ModuleDependency\DependencyExpression::GetPhpExpressionEvaluator()
-            ->ParseAndEvaluateBooleanExpression($module->GetAutoSelect())) {
+            ->ParseAndEvaluateBooleanExpression($module->GetAutoSelect())
+    ) {
         $selectedModules[$name] = true;
     }
 }
@@ -47,8 +49,10 @@ foreach ($installed as $name => $info) {
 }
 $choices = $map->GetChoicesFromDatabase($config);
 foreach ($map->GetAllExtensions() as $extension) {
-    if (str_starts_with($extension->sSourceDir, APPROOT.'extensions/')
-        && array_intersect_key($extension->aModuleVersion, $installed)) {
+    if (
+        str_starts_with($extension->sSourceDir, APPROOT.'extensions/')
+        && array_intersect_key($extension->aModuleVersion, $installed)
+    ) {
         $choices[] = $extension->sCode;
     }
 }
@@ -83,8 +87,12 @@ try {
     if (!$params->asXML($file) || !chmod($configFile, $mode | 0200)) {
         throw new RuntimeException('Cannot prepare unattended preview upgrade.');
     }
-    $child = proc_open([PHP_BINARY, $setup.'unattended-install.php', '--param-file='.$file, '--use_itop_config'],
-        [0 => ['file', '/dev/null', 'r'], 1 => ['file', $log, 'w'], 2 => ['redirect', 1]], $pipes, APPROOT);
+    $child = proc_open(
+        [PHP_BINARY, $setup.'unattended-install.php', '--param-file='.$file, '--use_itop_config'],
+        [0 => ['file', '/dev/null', 'r'], 1 => ['file', $log, 'w'], 2 => ['redirect', 1]],
+        $pipes,
+        APPROOT
+    );
     if (!is_resource($child) || proc_close($child) !== 0) {
         throw new RuntimeException('Upgrade failed. Inspect .tmp/cloud-preview/initialize/'.basename($log));
     }

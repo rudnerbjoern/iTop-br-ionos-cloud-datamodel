@@ -21,19 +21,21 @@ use XMLDataLoader;
 /**
  * Return the installed provider and its public locations, keyed by the exact API identifier.
  *
- * @param string $samplePath Provider sample installed by iTop Setup.
+ * @param string $sSamplePath Provider sample installed by iTop Setup.
  * @return array{int,array<string,int>} Database IDs of the provider and its locations.
  * @throws RuntimeException When setup produced missing, unexpected or duplicate records.
  */
-function sampleKeys(string $samplePath): array
+function SampleKeys(string $sSamplePath): array
 {
-    $organizations = new DBObjectSet(DBObjectSearch::FromOQL("SELECT Organization WHERE name = 'IONOS' AND code = 'IONOS'"));
+    $filter = DBObjectSearch::FromOQL("SELECT Organization WHERE name = 'IONOS' AND code = 'IONOS'");
+    $organizations = new DBObjectSet($filter);
     if ($organizations->Count() !== 1) {
         throw new RuntimeException('Expected one sample provider after setup.');
     }
     $providerId = (int) $organizations->Fetch()->GetKey();
-    $locations = new DBObjectSet(DBObjectSearch::FromOQL('SELECT Location WHERE org_id = :provider'), [], ['provider' => $providerId]);
-    $sample = simplexml_load_file($samplePath);
+    $filter = DBObjectSearch::FromOQL('SELECT Location WHERE org_id = :provider');
+    $locations = new DBObjectSet($filter, [], ['provider' => $providerId]);
+    $sample = simplexml_load_file($sSamplePath);
     if ($sample === false || $locations->Count() !== count($sample->Location)) {
         throw new RuntimeException('Provider location count differs from the sample.');
     }
@@ -45,8 +47,10 @@ function sampleKeys(string $samplePath): array
     foreach ($sample->Location as $entry) {
         $code = (string) $entry->name;
         $location = $byCode[$code] ?? null;
-        if ($location === null || $location->Get('city') !== (string) $entry->city
-            || $location->Get('country') !== (string) $entry->country || $location->Get('status') !== 'active') {
+        if (
+            $location === null || $location->Get('city') !== (string) $entry->city
+            || $location->Get('country') !== (string) $entry->country || $location->Get('status') !== 'active'
+        ) {
             throw new RuntimeException("Unexpected installed location: $code");
         }
         $ids[$code] = (int) $location->GetKey();
@@ -57,14 +61,14 @@ function sampleKeys(string $samplePath): array
 /**
  * Exercise native sample reconciliation in the presence of a second provider with the same location code.
  *
- * @param string $samplePath Sample to reload through iTop.
- * @param int $providerId Original provider ID.
- * @param array<string,int> $locationIds Original location IDs keyed by API code.
+ * @param string $sSamplePath Sample to reload through iTop.
+ * @param int $iProviderId Original provider ID.
+ * @param array<string,int> $aLocationIds Original location IDs keyed by API code.
  * @throws RuntimeException When reloading changes an identity or overwrites local data.
  */
-function checkLocationReload(string $samplePath, int $providerId, array $locationIds): void
+function CheckLocationReload(string $sSamplePath, int $iProviderId, array $aLocationIds): void
 {
-    $berlin = MetaModel::GetObject('Location', $locationIds['de/txl']);
+    $berlin = MetaModel::GetObject('Location', $aLocationIds['de/txl']);
     $berlin->Set('postal_code', '10115');
     $berlin->DBUpdate();
 
@@ -79,11 +83,14 @@ function checkLocationReload(string $samplePath, int $providerId, array $locatio
 
     $loader = new XMLDataLoader();
     $loader->StartSession(CMDBObject::GetCurrentChange());
-    $loader->LoadFile($samplePath, false, true);
-    if (!$loader->EndSession(true) || $loader->GetCountCreated() !== 0
-        || sampleKeys($samplePath) !== [$providerId, $locationIds]
-        || MetaModel::GetObject('Location', $locationIds['de/txl'])->Get('postal_code') !== '10115'
-        || (int) MetaModel::GetObject('Location', $otherBerlin->GetKey())->Get('org_id') !== (int) $otherProvider->GetKey()) {
+    $loader->LoadFile($sSamplePath, false, true);
+    if (
+        !$loader->EndSession(true) || $loader->GetCountCreated() !== 0
+        || SampleKeys($sSamplePath) !== [$iProviderId, $aLocationIds]
+        || MetaModel::GetObject('Location', $aLocationIds['de/txl'])->Get('postal_code') !== '10115'
+        || (int) MetaModel::GetObject('Location', $otherBerlin->GetKey())->Get('org_id')
+            !== (int) $otherProvider->GetKey()
+    ) {
         throw new RuntimeException('Native key reconciliation failed to preserve existing records.');
     }
 }

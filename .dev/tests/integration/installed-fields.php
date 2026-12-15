@@ -17,10 +17,10 @@ use RuntimeException;
 /**
  * Verify provider attributes after iTop has compiled the neutral and IONOS models.
  *
- * @param int $providerId Installed sample provider used to own the test Cloud.
+ * @param int $iProviderId Installed sample provider used to own the test Cloud.
  * @throws RuntimeException When a compiled form, default or persisted value differs from the contract.
  */
-function checkInstalledProviderFields(int $providerId): void
+function CheckInstalledProviderFields(int $iProviderId): void
 {
     foreach (['CloudVpnGateway', 'CloudIpsecGateway', 'CloudWireGuardGateway'] as $class) {
         $form = MetaModel::GetZListItems($class, 'details');
@@ -44,8 +44,8 @@ function checkInstalledProviderFields(int $providerId): void
     }
     $cloud = MetaModel::NewObject('Cloud');
     $cloud->Set('name', 'IONOS test VDC');
-    $cloud->Set('org_id', $providerId);
-    $cloud->Set('provider_id', $providerId);
+    $cloud->Set('org_id', $iProviderId);
+    $cloud->Set('provider_id', $iProviderId);
     $cloud->Set('provider_resource_id', '6d947532-5782-48f4-a69a-e8858ce91871');
     $cloud->DBInsert();
     $cloud->Reload();
