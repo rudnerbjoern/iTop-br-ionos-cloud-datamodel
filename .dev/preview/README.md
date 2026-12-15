@@ -56,3 +56,7 @@ Each export path is the UUID of its own share. The application export has a quot
 
 Open **Portal certificate renewal** to compare its two issued certificates.
 **Uploaded mail certificate** has its own validity period and no renewal configuration.
+
+Open **Data administration → Audit → Cloud inventory**. Follow the SSH and Remote Desktop findings to
+**Demo SSH review** and **Demo Remote Desktop review**. These synthetic rules only document example configurations.
+The certificate windows are evaluated at audit time, so the results change as the examples age.
