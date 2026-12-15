@@ -564,6 +564,19 @@ Example(
     'icmp_type' => 8,
     'icmp_code' => 0]
 );
+// Audit examples describe synthetic rules only. No live firewall is contacted.
+Example(
+    'CloudFirewallRule',
+    ['logicalinterface_id' => $managementNic, 'provider_resource_id' => 'b5ea2065-ea1c-4c84-9592-8eb979038ee1'],
+    ['name' => 'Demo SSH review', 'direction' => 'ingress', 'protocol' => 'tcp', 'ip_version' => 'ipv4',
+        'source_ip' => '0.0.0.0/0', 'port_range_start' => 22, 'port_range_end' => 22]
+);
+Example(
+    'CloudFirewallRule',
+    ['security_group_id' => $nicGroup, 'provider_resource_id' => '3dabdf0a-cfa3-4f2a-bfb3-eecff9574abf'],
+    ['name' => 'Demo Remote Desktop review', 'direction' => 'ingress', 'protocol' => 'tcp', 'ip_version' => 'ipv6',
+        'source_ip' => '::/0', 'port_range_start' => 3389, 'port_range_end' => 3389]
+);
 
 $classic = Example(
     'CloudClassicLoadBalancer',
