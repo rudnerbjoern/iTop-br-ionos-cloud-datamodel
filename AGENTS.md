@@ -3,6 +3,14 @@
 These instructions apply to every AI agent working in this repository.
 Treat MUST and MUST NOT as mandatory requirements.
 
+## Development checks
+
+Start with the [README](README.md) and follow the [verification commands](.dev/tests/README.md). Keep external instructions self-contained. Authorized internal contributors consult the approved local reference read-only and keep internal review evidence private.
+
+Keep production files in the declared modules. Add offline contracts under `.dev/tests/native/` and installed-model scenarios under `.dev/tests/integration/`. Share fixtures and analysis declarations through `.dev/tests/support/`. Do not load analysis stubs into iTop.
+
+Use the locked formatters and distinguish modifying commands from verification. Keep PHPStan at level 8. Run the applicable syntax, coding standard, dictionary, XML schema, frontend, Markdown, spelling and dependency checks. Review JSON for duplicate keys and schema constraints. Keep staged secret detection and blocking CI checks active.
+
 ## Shared architecture
 
 The [shared cloud inventory architecture](https://github.com/rudnerbjoern/iTop-br-cloud-datamodel/blob/main/docs/architecture/README.md) is the sole source of implementation-specific requirements for all three repositories.
@@ -53,7 +61,7 @@ Preserve the existing preview records when refreshing the examples.
 ## Docker acceptance
 
 For Cloud Docker acceptance, use the collector's existing
-`tests/Invoke-VdcSyncIntegration.ps1` with `-Variant Both`. Run the full suite
+`.dev/tests/Invoke-VdcSyncIntegration.ps1` with `-Variant Both`. Run the full suite
 once without TeemIP (Bare) and once with TeemIP (Bridge).
 Run both installed model suites and one collector import per profile. Before executing
 the full acceptance command, verify that it specifies `-Variant Both` without
@@ -61,6 +69,8 @@ any `-...Only` switch. Use the same command after a correction. Run individual D
 scenarios only when the owner explicitly requests them.
 
 ## Release notes
+
+- Follow the [release preparation instructions](scripts/README.md). Verify the installation guidance and dependencies before opening a release PR. Describe version-specific changes and compatibility in the PR.
 
 - `.github/release-notes.md` MUST contain only general installation instructions. Write them once and update them only when the installation procedure changes.
 - The GitHub release workflow generates the notes for each release. NEVER add feature descriptions, changelog entries, or version-specific notes to this file.
@@ -138,6 +148,7 @@ scenarios only when the owner explicitly requests them.
   section headings and fill them with information about the actual change.
   You MUST NOT replace it with a generic or independently invented PR template.
 - You MUST inspect the complete pull request diff against `main`.
+- For authorized PR creation, follow the [request labels](.dev/tests/README.md#request-labels). Use only existing labels and preserve other labels.
 - You MUST target `main` and use the same header format and validation rules for
   the pull request title as for commit messages.
 - You MUST describe the complete final pull request scope in the title. You MUST
@@ -154,6 +165,6 @@ scenarios only when the owner explicitly requests them.
 - Before requesting or executing a merge of a same-repository `release/X.Y.Z`
   pull request into `main`, you MUST state that merging automatically publishes
   the release tag, ZIP package, and GitHub Release. You MUST ensure the branch
-  version matches the manifest and module versions and the required PR checks
-  have succeeded. You MUST treat authorization to merge that release PR as
+  version matches the manifest and module versions, local technical and functional
+  acceptance is complete and the required PR checks have succeeded. You MUST treat authorization to merge that release PR as
   authorization for its automatic publication.

@@ -18,8 +18,12 @@ Three other places are worth exploring under **Configuration Management → Clou
 
 ## Installation
 
-1. Install the provider-neutral [Cloud data model](https://github.com/rudnerbjoern/iTop-br-cloud-datamodel#installation) on iTop 3.3. It supplies the dashboard, classes and relationships used by this extension.
+1. Install the provider-neutral [Cloud data model](https://github.com/rudnerbjoern/iTop-br-cloud-datamodel#installation) version 0.4.0 or later on iTop 3.3. It supplies the dashboard, classes and relationships used by this extension.
 2. Download the [IONOS release ZIP](https://github.com/rudnerbjoern/iTop-br-ionos-cloud-datamodel/releases). Copy its outer `br-ionos-cloud-datamodel/` directory, including `extension.xml`, into `<itop>/extensions/`. Run iTop Setup and select **IONOS Cloud data model**.
 3. On a fresh installation, optional sample data creates the **IONOS** provider organization and its Compute locations. In an existing CMDB, reuse your provider and locations. For imports, name each provider location with its exact API code, such as `de/fra`.
 
 You can maintain the fields manually as soon as Setup finishes. To have your account populate them, use version 0.4.0 or later of both model extensions and connect the collector. [Set up the IONOS collector](https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector#configuration)
+
+## Contributing
+
+To check a local installation or propose a change, see the [requirements](https://github.com/rudnerbjoern/iTop-br-ionos-cloud-datamodel/blob/main/.dev/requirements/README.md) and [verification guide](https://github.com/rudnerbjoern/iTop-br-ionos-cloud-datamodel/blob/main/.dev/tests/README.md).

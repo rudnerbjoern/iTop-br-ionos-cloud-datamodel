@@ -1,17 +1,17 @@
-# Overview
+# Why
 
-<!-- Explain the change and why it is needed. -->
+<!-- Explain the problem and intended outcome for the complete change against main. -->
 
 ## Changes
 
-<!-- Identify affected CMDB classes, relationships, dictionaries and setup dependencies. -->
+<!-- Describe affected capabilities, provider fields, sample data, dictionaries and dependencies on the neutral Cloud model where relevant. -->
+<!-- For a release, include compatibility, breaking changes and required operator actions. -->
 
 ## Verification
 
-<!-- List the checks run and their results. -->
-
-<!-- Cite the applicable shared architecture decision and the checks that verify it. -->
+<!-- Report the static checks, native tests, local integration results and GitHub runs actually completed. -->
+<!-- Identify relevant gaps and cite the applicable shared architecture decision. -->
 
 ## Related issues
 
-<!-- Link an issue when applicable. -->
+<!-- Include only established references. Omit unused headings. -->

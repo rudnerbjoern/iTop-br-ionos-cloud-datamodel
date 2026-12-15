@@ -17,7 +17,8 @@ if (getenv('ITOP_AUTOMATIC_INSTALL') !== '1' || getcwd() !== $root) {
     exit(1);
 }
 if (is_file($marker)) {
-    fwrite(STDERR, "An earlier installation did not complete. Inspect .tmp/cloud-preview/initialize and the existing database; no automatic cleanup or retry is performed.\n");
+    fwrite(STDERR, "An earlier installation did not complete. Inspect .tmp/cloud-preview/initialize "
+        ."and the existing database; no automatic cleanup or retry is performed.\n");
     exit(1);
 }
 if (is_file($config)) {
@@ -104,18 +105,22 @@ try {
         '--param-file='.$parameterFile,
         '--installation_xml='.$root.'/datamodels/2.x/installation.xml',
     ], [0 => ['file', '/dev/null', 'r'], 1 => ['file', $logFile, 'a'], 2 => ['file', $logFile, 'a']], $pipes, $root);
-    if (!is_resource($process) || proc_close($process) !== 0 || !is_file($config)
-        || !is_dir($root.'/env-production')) {
+    if (
+        !is_resource($process) || proc_close($process) !== 0 || !is_file($config)
+        || !is_dir($root.'/env-production')
+    ) {
         throw new RuntimeException('The upstream installer did not complete successfully.');
     }
     if (!chmod($config, 0440) || !unlink($marker)) {
         throw new RuntimeException('Cannot protect configuration or finish installation.');
     }
-    fwrite(STDOUT, "iTop installed with the Provider/ITIL profile, English language, sample data, and administrator credentials from .env.\n");
+    fwrite(STDOUT, "iTop installed with the Provider/ITIL profile, English language, "
+        ."sample data, and administrator credentials from .env.\n");
     $exitCode = 0;
 } catch (Throwable $error) {
     file_put_contents($logFile, PHP_EOL.$error->getMessage().PHP_EOL, FILE_APPEND);
-    fwrite(STDERR, 'Automatic installation stopped. Inspect .tmp/cloud-preview/initialize/'.basename($logFile)." locally; logs may contain credentials. Existing data was not deleted.\n");
+    fwrite(STDERR, 'Automatic installation stopped. Inspect .tmp/cloud-preview/initialize/'.basename($logFile)
+        ." locally; logs may contain credentials. Existing data was not deleted.\n");
 } finally {
     if (is_string($parameterFile) && is_file($parameterFile)) {
         unlink($parameterFile);

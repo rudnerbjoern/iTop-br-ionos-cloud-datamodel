@@ -1,32 +1,42 @@
 {
-  "name": "br-ionos-cloud-datamodel-docs",
-  "private": true,
-  "description": "Documentation checks for the IONOS Cloud extension",
-  "engines": {
-    "node": ">=22.18.0"
-  },
-  "scripts": {
-    "lint:md": "markdownlint --config .markdownlint-cli2.jsonc --configPointer /config --dot --ignore-path .gitignore --ignore .git \"**/*.md\"",
-    "lint:spelling": "cspell lint --config cspell.json --dot --no-progress",
-    "format:xml": "prettier --write extension.xml \"br-*/**/*.xml\"",
-    "lint:xml": "prettier --check extension.xml \"br-*/**/*.xml\""
-  },
-  "devDependencies": {
-    "@prettier/plugin-xml": "3.4.2",
-    "cspell": "10.5.2",
-    "markdownlint-cli": "0.50.1",
-    "prettier": "3.10.2"
-  },
-  "overrides": {
-    "markdownlint-cli": {
-      "js-yaml": "5.5.0",
-      "smol-toml": "1.9.1"
+    "name": "br-ionos-cloud-datamodel-docs",
+    "description": "Documentation checks for the IONOS Cloud extension",
+    "private": true,
+    "packageManager": "npm@12.2.3",
+    "scripts": {
+        "lint:js": "eslint --no-error-on-unmatched-pattern \"**/*.{js,mjs,cjs}\"",
+        "format:js:check": "prettier --config .prettierrc.json --check \"**/*.{js,mjs,cjs}\" --no-error-on-unmatched-pattern",
+        "format:js": "prettier --config .prettierrc.json --write \"**/*.{js,mjs,cjs}\" --no-error-on-unmatched-pattern",
+        "lint:css": "stylelint --ignore-path .prettierignore --allow-empty-input \"**/*.css\"",
+        "format:css:check": "prettier --config .prettierrc.json --check \"**/*.css\" --no-error-on-unmatched-pattern",
+        "format:css": "prettier --config .prettierrc.json --write \"**/*.css\" --no-error-on-unmatched-pattern",
+        "lint:scss": "stylelint --ignore-path .prettierignore --allow-empty-input \"**/*.scss\"",
+        "format:scss:check": "prettier --config .prettierrc.json --check \"**/*.scss\" --no-error-on-unmatched-pattern",
+        "format:scss": "prettier --config .prettierrc.json --write \"**/*.scss\" --no-error-on-unmatched-pattern",
+        "lint:md": "markdownlint-cli2",
+        "lint:spelling": "cspell lint --config .cspell.jsonc",
+        "format:json": "prettier --config .prettierrc.json --write \"**/*.json\" --no-error-on-unmatched-pattern",
+        "format:json:check": "prettier --config .prettierrc.json --check \"**/*.json\" --no-error-on-unmatched-pattern",
+        "format:xml:check": "prettier --config .prettierrc.json --check \"**/*.xml\"",
+        "lint:xml": "xmllint --noout --strict-namespace",
+        "validate:xml:xsd": "xmllint --noout --schema"
     },
-    "markdownlint": {
-      "re2js": "2.10.0"
+    "overrides": {
+        "micromark-extension-math@3.1.0": {
+            "katex": "0.19.1"
+        }
     },
-    "micromark-extension-math": {
-      "katex": "0.19.1"
+    "devDependencies": {
+        "@cspell/dict-de-de": "4.1.4",
+        "@eslint/js": "10.0.1",
+        "@prettier/plugin-xml": "3.4.2",
+        "cspell": "10.7.0",
+        "eslint": "10.17.0",
+        "globals": "17.15.0",
+        "markdownlint-cli2": "0.24.2",
+        "prettier": "3.10.2",
+        "stylelint": "18.2.0",
+        "stylelint-config-standard": "41.1.0",
+        "stylelint-config-standard-scss": "18.0.0"
     }
-  }
 }

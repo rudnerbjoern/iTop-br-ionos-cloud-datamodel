@@ -1,0 +1,24 @@
+{
+    "require-dev": {
+        "squizlabs/php_codesniffer": "4.0.4",
+        "slevomat/coding-standard": "8.32.0",
+        "php-parallel-lint/php-parallel-lint": "1.4.0",
+        "phpstan/phpstan": "2.4.0"
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "scripts": {
+        "lint": "parallel-lint -e php,inc,phtml --exclude .git --exclude .tmp --exclude vendor --exclude node_modules --exclude upstream --exclude third-party --exclude generated --exclude build --exclude dist --exclude env-production --exclude env-production-build --exclude env-test --exclude .dev/architecture-handbook .",
+        "lint:json": "bash .dev/ci/verify.sh json",
+        "cs:check": "phpcs --standard=phpcs.xml.dist",
+        "cs:fix": "phpcbf --standard=phpcs.xml.dist",
+        "analyse": "phpstan analyse",
+        "check:dictionaries": "@php .dev/tests/handbook/check-dictionaries.php",
+        "test": "@php .dev/tests/run.php",
+        "test:native": "@php .dev/tests/run.php ProjectNative ProjectUnit",
+        "test:integration": "@php .dev/tests/run.php ProjectIntegration"
+    }
+}

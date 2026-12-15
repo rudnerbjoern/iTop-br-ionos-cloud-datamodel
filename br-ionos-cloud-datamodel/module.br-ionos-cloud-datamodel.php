@@ -7,12 +7,14 @@
  * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
  */
 
+declare(strict_types=1);
+
 SetupWebPage::AddModule(__FILE__, 'br-ionos-cloud-datamodel/0.4.0', [
     'label' => 'IONOS Cloud data model',
     'category' => 'business',
     'itop_version' => '3.3.0',
     'dependencies' => [
-        'br-cloud-datamodel/0.3.0',
+        'br-cloud-datamodel/0.4.0',
     ],
     'mandatory' => false,
     'visible' => true,

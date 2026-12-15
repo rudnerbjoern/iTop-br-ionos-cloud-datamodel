@@ -9,5 +9,5 @@
     "prettier.documentSelectors": [
         "**/*.xml"
     ],
-    "prettier.ignorePath": ".gitignore"
+    "prettier.ignorePath": ".prettierignore"
 }

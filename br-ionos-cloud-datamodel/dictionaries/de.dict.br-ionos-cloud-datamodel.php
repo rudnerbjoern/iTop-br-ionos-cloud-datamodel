@@ -7,10 +7,13 @@
  * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
  */
 
+declare(strict_types=1);
+
 Dict::Add('DE DE', 'German', 'Deutsch', [
     'Cloud:IONOS' => 'IONOS',
     'Class:Cloud/Attribute:ionos_sec_auth_protection' => 'Zusätzlicher Zugriffsschutz',
-    'Class:Cloud/Attribute:ionos_sec_auth_protection+' => 'Ist für den Zugriff eine zusätzliche Authentifizierung erforderlich?',
+    'Class:Cloud/Attribute:ionos_sec_auth_protection+' =>
+        'Ist für den Zugriff eine zusätzliche Authentifizierung erforderlich?',
     'Class:Cloud/Attribute:ionos_sec_auth_protection/Value:no' => 'Nein',
     'Class:Cloud/Attribute:ionos_sec_auth_protection/Value:unknown' => 'Unbekannt',
     'Class:Cloud/Attribute:ionos_sec_auth_protection/Value:yes' => 'Ja',

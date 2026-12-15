@@ -1,5 +1,13 @@
 # Release preparation
 
-On a `release/X.Y.Z` branch, run `php scripts/prepare-release.php X.Y.Z` from the repository root. This updates the descriptor date and versions and the IONOS module registration. The compatibility requirement for the external Cloud base is managed independently. Set up the local schemas before running the command. Review the changes before opening the release pull request.
+Work on `release/X.Y.Z` in this repository. [Set up the local schemas](../.dev/tests/README.md#extension-checks) first. Replace the version and date with the intended values.
 
-Merging a release pull request from this repository into `main` publishes the version tag, runtime ZIP and SHA-256 checksum after the required PR checks pass. To recover an interrupted release, retry its workflow run for the same commit.
+```bash
+php scripts/prepare-release.php X.Y.Z YYYY-MM-DD
+php scripts/release-version.php release/X.Y.Z
+node --test .dev/ci/release.test.mjs
+```
+
+Preparation updates the descriptor and the IONOS module registration. Review the date and release version. Confirm that the dependency on `br-cloud-datamodel` is unchanged. Record the results of local technical and functional acceptance in the release PR.
+
+**Merging an authorized release PR into protected `main` triggers automatic publication.** See [release verification and recovery](../.dev/tests/README.md#release-verification) for the required checks and retry procedure.

@@ -17,14 +17,16 @@ use SimpleXMLElement;
 /**
  * Verify the provider and location codes shipped in the optional setup sample.
  *
- * @param string $path Sample file registered by the module.
+ * @param string $sPath Sample file registered by the module.
  * @throws RuntimeException When a location, owner or sample identifier is invalid.
  */
-function checkProviderLocationSample(string $path): void
+function CheckProviderLocationSample(string $sPath): void
 {
-    $sample = simplexml_load_file($path, SimpleXMLElement::class, LIBXML_NONET);
-    if ($sample === false || $sample->getName() !== 'Set' || count($sample->Organization) !== 1
-        || (string) $sample->Organization->name !== 'IONOS' || (string) $sample->Organization->code !== 'IONOS') {
+    $sample = simplexml_load_file($sPath, SimpleXMLElement::class, LIBXML_NONET);
+    if (
+        $sample === false || $sample->getName() !== 'Set' || count($sample->Organization) !== 1
+        || (string) $sample->Organization->name !== 'IONOS' || (string) $sample->Organization->code !== 'IONOS'
+    ) {
         throw new RuntimeException('Expected the IONOS provider in the optional sample file.');
     }
     $providerId = (string) $sample->Organization['id'];
@@ -33,8 +35,11 @@ function checkProviderLocationSample(string $path): void
     foreach ($sample->Location as $location) {
         $id = (string) $location['id'];
         $code = (string) $location->name;
-        if (!ctype_digit($id) || isset($seenIds[$id]) || isset($codes[$code]) || (string) $location->org_id !== $providerId
-            || (string) $location->city === '' || (string) $location->country === '') {
+        if (
+            !ctype_digit($id) || isset($seenIds[$id]) || isset($codes[$code])
+            || (string) $location->org_id !== $providerId
+            || (string) $location->city === '' || (string) $location->country === ''
+        ) {
             throw new RuntimeException("Invalid sample location $code.");
         }
         $seenIds[$id] = $codes[$code] = true;

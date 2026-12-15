@@ -1,0 +1,26 @@
+{
+    "extends": "stylelint-config-standard",
+    "rules": {
+        "selector-class-pattern": "^(?:(?:ibo|ipb)-[A-Za-z0-9_-]+|[a-z][a-z0-9]*(-[a-z0-9]+)*)$",
+        "selector-id-pattern": null,
+        "declaration-empty-line-before": null,
+        "custom-property-empty-line-before": null,
+        "comment-empty-line-before": null,
+        "rule-empty-line-before": null,
+        "at-rule-empty-line-before": null,
+        "custom-property-pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)+$",
+        "declaration-block-no-duplicate-properties": true
+    },
+    "overrides": [
+        {
+            "files": ["**/*.scss"],
+            "extends": "stylelint-config-standard-scss",
+            "rules": {
+                "scss/dollar-variable-empty-line-before": null,
+                "scss/double-slash-comment-empty-line-before": null,
+                "scss/dollar-variable-colon-space-before": null,
+                "scss/dollar-variable-colon-space-after": null
+            }
+        }
+    ]
+}
