@@ -91,7 +91,9 @@ foreach (glob("$root/*/module.*.php") as $registration) {
 }
 PHP
 (cd "$work" && sha256sum "$name" > "$name.sha256" && sha256sum -c "$name.sha256")
+sbom=${name%.zip}.cdx.json
+bash scripts/sbom.sh --release "$work/$name" "$commit" "$work/$sbom"
 git rev-parse "$ref" > "$work/tag-object"
 [[ ! -e $output ]] || fail "Output already exists: $output"
 mkdir -p "$output"
-cp "$work/$name" "$work/$name.sha256" "$work/tag-object" "$output/"
+cp "$work/$name" "$work/$name.sha256" "$work/$sbom" "$work/tag-object" "$output/"

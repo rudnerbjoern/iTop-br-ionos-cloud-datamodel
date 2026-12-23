@@ -5,11 +5,19 @@ Treat MUST and MUST NOT as mandatory requirements.
 
 ## Development checks
 
-Start with the [README](README.md) and follow the [verification commands](.dev/tests/README.md). Keep external instructions self-contained. Authorized internal contributors consult the approved local reference read-only and keep internal review evidence private.
+Start with the [README](README.md) and follow the [verification commands](.dev/tests/README.md). Keep external instructions self-contained. Authorized internal contributors must automatically apply the [architecture compliance skill](.agents/skills/itop-architecture-compliance/SKILL.md) before planning, changing or reviewing this project. If automatic activation fails, read and apply the skill directly. Verify the approved tag and commit at `.dev/architecture-handbook/`, consult it read-only, apply its requirements and keep internal evidence private. Public builds and tests run independently of that checkout.
 
 Keep production files in the declared modules. Add offline contracts under `.dev/tests/native/` and installed-model scenarios under `.dev/tests/integration/`. Share fixtures and analysis declarations through `.dev/tests/support/`. Do not load analysis stubs into iTop.
 
-Use the locked formatters and distinguish modifying commands from verification. Keep PHPStan at level 8. Run the applicable syntax, coding standard, dictionary, XML schema, frontend, Markdown, spelling and dependency checks. Review JSON for duplicate keys and schema constraints. Keep staged secret detection and blocking CI checks active.
+Use the locked formatters and distinguish modifying commands from verification. Use the project-local PHPUnit suites and keep PHPStan at level 8. Run the applicable syntax, coding standard, dictionary, XML schema, frontend, Markdown, spelling and dependency checks. Review JSON for duplicate keys and schema constraints. Keep staged secret detection and blocking CI checks active.
+
+## Local SBOM
+
+Run `composer sbom` for the current commit and `composer test:sbom` to exercise the package and schema checks.
+Use Git Bash on Windows. The source revision is `HEAD`. Local `.gitattributes` export rules apply.
+Keep tools and output under `.tmp/`. Check shipped libraries against the ZIP, including manually copied code
+that Syft cannot identify. Preserve external dependency expressions without assigning installed versions.
+Keep the validated CycloneDX JSON separate from the installable package.
 
 ## Shared architecture
 

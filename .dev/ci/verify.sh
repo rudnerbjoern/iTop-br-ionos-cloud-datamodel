@@ -37,8 +37,13 @@ case "${1:?expected job name}" in
     if [[ $has_packages == no ]]; then echo "No Composer package dependencies."; exit 0; fi
     [[ -s composer.lock ]] || fail "Missing composer.lock for dependency audit."
     [[ ${COMPOSER_DISABLE_NETWORK:-0} == 0 ]] || fail "Dependency audit requires advisory service access."
-    composer --no-plugins --no-scripts validate --no-check-publish --check-lock
-    COMPOSER_NO_DEV=0 composer --no-plugins --no-scripts --no-cache audit --locked --format=json | php -r '
+    # The Windows Composer installer exposes composer.bat to Git Bash.
+    composer_cli=composer
+    if ! command -v composer >/dev/null && command -v composer.bat >/dev/null; then
+      composer_cli=composer.bat
+    fi
+    "$composer_cli" --no-plugins --no-scripts validate --no-check-publish --check-lock
+    COMPOSER_NO_DEV=0 "$composer_cli" --no-plugins --no-scripts --no-cache audit --locked --format=json | php -r '
       $json = stream_get_contents(STDIN);
       echo $json;
       $report = json_decode($json, true);
@@ -82,7 +87,7 @@ case "${1:?expected job name}" in
     git ls-files -z -- "${owned[@]}" > "$manifest"
     php_files=() xml_files=() md_files=() dictionaries=() modules=() composer_manifests=() npm_manifests=()
     while IFS= read -r -d '' file; do
-      case "$file" in *.php|*.inc|*.phtml) php_files+=("$file");; *.xml) xml_files+=("$file");; *.md|*.markdown) md_files+=("$file");; esac
+      case "$file" in *.php|*.inc|*.phtml) php_files+=("$file");; *.xml|*.xml.dist) xml_files+=("$file");; *.md|*.markdown) md_files+=("$file");; esac
       case "${file##*/}" in module.*.php) modules+=("$file");; *.dict.*.php) dictionaries+=("$file");; esac
       case "${file##*/}" in composer.json) composer_manifests+=("$file");; package.json) npm_manifests+=("$file");; esac
     done < "$manifest"
@@ -110,6 +115,9 @@ case "${1:?expected job name}" in
       done
       prepare_schemas
       composer test
+      for suite in handbook native unit; do
+        test -s "build/junit/$suite.xml"
+      done
     else
       # Install the pinned Node runtime and project-selected npm.
       apt-get install -y --no-install-recommends curl=8.18.0-1ubuntu2.8 xz-utils=5.8.3-1ubuntu0.1 libatomic1 >/dev/null

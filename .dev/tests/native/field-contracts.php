@@ -53,7 +53,7 @@ function CheckProviderFields(SimpleXMLElement $model): void
     if (
         $tier === null || (string) $tier->attributes('xsi', true)->type !== 'AttributeEnum'
         || (string) $tier->is_null_allowed !== 'true' || (string) $tier->default_value !== ''
-        || array_map('strval', $tier->xpath('values/value/code')) !== $expectedTiers
+        || array_map('strval', $tier->xpath('values/value/code') ?: []) !== $expectedTiers
     ) {
         throw new RuntimeException('Expected an optional VPN tier with the six IONOS service tiers.');
     }

@@ -3,11 +3,21 @@ parameters:
     phpVersion: 80300
     excludePaths:
         - .dev/architecture-handbook/*
+    exceptions:
+        check:
+            missingCheckedExceptionInThrows: true
+        checkedExceptionClasses:
+            - CoreException
+            - OQLException
+            - JsonException
+            - RuntimeException
     paths:
-        - .dev/tests/handbook/ExtensionStandard
-        - .dev/tests/handbook/check-dictionaries.php
+        - .dev/tests
+        - .dev/preview
+        - scripts
         - br-ionos-cloud-datamodel
     scanFiles:
         - .dev/tests/support/module-capture.php
+        - .dev/tests/support/itop-model.stub
     scanDirectories:
         - vendor/squizlabs/php_codesniffer/src

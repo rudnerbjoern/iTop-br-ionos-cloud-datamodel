@@ -9,8 +9,12 @@
 
 declare(strict_types=1);
 
-require '/var/www/html/approot.inc.php';
-require_once APPROOT.'application/startup.inc.php';
+$root = realpath('/var/www/html');
+if ($root === false) {
+    throw new RuntimeException('The local iTop preview is unavailable.');
+}
+require $root.'/approot.inc.php';
+require_once $root.'/application/startup.inc.php';
 
 if (
     MetaModel::GetConfig()->Get('db_name') !== 'itop_cloud_preview'
@@ -31,7 +35,7 @@ if (
  *     For an existing DBServer, supply name, status and software_id for the refresh.
  * @return int Persistent ID of the existing or inserted object.
  * @throws RuntimeException If the key matches multiple objects.
- * @throws CoreCannotSaveObjectException If iTop rejects insertion or update of the fixture.
+ * @throws CoreException If iTop rejects insertion or update of the fixture.
  */
 function Example(string $sClass, array $aKey, array $aDefaults = []): int
 {
@@ -93,7 +97,7 @@ function Example(string $sClass, array $aKey, array $aDefaults = []): int
  * @param array<string,mixed> $aShare File system attributes. These can override the default name and export path.
  * @return void
  * @throws RuntimeException If a fixture lookup matches multiple objects.
- * @throws CoreCannotSaveObjectException If iTop rejects a fixture write.
+ * @throws CoreException If iTop rejects a fixture write.
  */
 function ExampleCloudNas(
     array $aOwner,

@@ -1,14 +1,24 @@
 <?php
 
+/** Discover the four runtime modules from the extension descriptor. */
+
 declare(strict_types=1);
 
 namespace BR\IonosCloud\Datamodel\Tests;
 
 use RuntimeException;
 
+/**
+ * Resolve registered runtime directories from the bundle descriptor.
+ *
+ * @since 0.4.0
+ */
 final class BundleFiles
 {
-    /** @return array<string, string> Module IDs mapped to their runtime directory. */
+    /**
+     * @return array<string, string> Module IDs mapped to their runtime directory.
+     * @throws \RuntimeException If a required project input is missing or invalid.
+     */
     public static function Modules(string $sBundle): array
     {
         $descriptor = simplexml_load_file($sBundle.'/extension.xml');
