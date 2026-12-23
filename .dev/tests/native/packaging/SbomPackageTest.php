@@ -215,8 +215,10 @@ final class SbomPackageTest extends TestCase
         $archive = new \PharData("$work/libraries.zip");
         $archive->buildFromDirectory($sRoot);
         unset($archive);
-        BuildSbom($sRoot, "$work/libraries.zip", $sCommit, $sScanner, $sValidator, $sOutput);
-        $withLibraries = $this->ReadTestBom($sOutput);
+        $fixtureOutput = "$work/libraries.json";
+        BuildSbom($sRoot, "$work/libraries.zip", $sCommit, $sScanner, $sValidator, $fixtureOutput);
+        $withLibraries = $this->ReadTestBom($fixtureOutput);
+        self::assertSame($first, $this->ReadTestBom($sOutput), 'The library fixture changed the package SBOM.');
         $byName = array_column($withLibraries['components'], null, 'name');
         $graph = array_column($withLibraries['dependencies'], 'dependsOn', 'ref');
         $byRef = array_column($withLibraries['components'], null, 'bom-ref');
