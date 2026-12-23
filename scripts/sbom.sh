@@ -98,6 +98,11 @@ fi
 if [[ ${1:-} == --test ]]; then
   export SBOM_WORK="$work" SBOM_COMMIT="$commit" SBOM_SCANNER="$scanner" SBOM_VALIDATOR="$tools/$validator"
   php vendor/bin/phpunit --testsuite SBOM
+  if [[ ${PR_SBOM:-} == true ]]; then
+    test -s "$work/result.json"
+    mkdir -p build
+    mv "$work/result.json" build/pr-sbom.cdx.json
+  fi
 else
   php scripts/sbom.php "$work" "$id" "$commit" "$scanner" "$tools/$validator" "${4:-}"
 fi

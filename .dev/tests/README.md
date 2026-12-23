@@ -44,6 +44,15 @@ bash .dev/ci/verify.sh secrets
 
 The history scan needs a full checkout. Review spelling findings before adding project terms. For deliberate edits use `composer cs:fix`, `npm run format:json` or the corresponding `format:js`, `format:css` and `format:scss` commands. Format XML with the locked Prettier XML plugin. Review the diff before staging.
 
+## Pull request SBOM
+
+For each pull request, the [CI workflow](../../.github/workflows/ci.yml) runs
+`composer test:sbom` against the proposed merge commit. Download `pr-sbom` from
+the workflow run to inspect `pr-sbom.cdx.json`. It contains the validated
+CycloneDX 1.7 inventory for the package built from that commit. A failed
+check or missing inventory blocks the PR checks. The release workflow
+generates its own inventory from the exact release ZIP.
+
 ## Request labels
 
 The [PR labeler](../../.github/workflows/pr-labeler.yml) reads branch metadata for PRs targeting `main`. It never checks out PR code. It requires an Actions policy permitting `pull_request_target` with `pull-requests: write`. Preserve existing labels and skip missing labels or unmatched prefixes.
