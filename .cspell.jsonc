@@ -10,8 +10,11 @@
         ".dev/architecture-handbook/**",
         "**/{package-lock.json,composer.lock}"
     ],
-    "import": ["@cspell/dict-de-de/cspell-ext.json"],
+    "import": ["@cspell/dict-de-de/cspell-ext.json", "@cspell/dict-fr-fr/cspell-ext.json"],
     "words": [
+        "cyclonedx",
+        "optout",
+        "syft",
         "adoc",
         "ApplicationSolution",
         "approot",
@@ -80,8 +83,8 @@
     "dictionaries": ["php", "softwareTerms", "git", "docker", "npm"],
     "overrides": [
         {"filename": "**/package-release.sh", "dictionaries": ["sql"]},
-        {"filename": ["**/module.*.php", "**/model-contracts.php"], "dictionaries": ["cpp"]},
-        {"filename": ["**/module.*.php", "**/module-registration.php", "**/package-release.sh"], "dictionaries": ["dart"]},
+        {"filename": ["**/module.*.php", "**/ModelContractsTest.php"], "dictionaries": ["cpp"]},
+        {"filename": ["**/module.*.php", "**/ModuleRegistrationTest.php", "**/package-release.sh"], "dictionaries": ["dart"]},
         {
             "filename": "**/*.{xml,xsd,adoc,md,markdown,yml,yaml}",
             "dictionaries": ["typescript", "node", "html", "css", "sql", "bash", "shellscript", "powershell"]
@@ -90,8 +93,8 @@
         {"filename": "**/pre-commit", "languageId": "shellscript"},
         {"filename": "**/de.dict.*.php", "language": "en-US,en-GB,de-DE"},
         {
-            "filename": ["**/fr.dict.*.php", ".cspell.jsonc"],
-            "words": ["accès", "authentification", "disponibilité", "Français", "Inconnue", "indiquée", "L’accès", "moteur", "nécessite", "Niveau", "Nombre", "principale", "serveur", "supplémentaire"]
+            "filename": "**/fr.dict.*.php",
+            "dictionaries": ["fr-fr"]
         },
         // Literal printf conversion alphabet in the dictionary registration check.
         {"filename": [".dev/tests/handbook/check-dictionaries.php", ".cspell.jsonc"], "ignoreRegExpList": ["bcdeEfFgGhHosuxX"]}

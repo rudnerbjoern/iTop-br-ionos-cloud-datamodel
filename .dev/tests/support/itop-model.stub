@@ -1,0 +1,215 @@
+<?php
+
+// Static analysis only. The installed iTop runtime supplies these symbols.
+
+namespace Combodo\iTop\PhpParser\Evaluation {
+    class PhpExpressionEvaluator
+    {
+        public function ParseAndEvaluateBooleanExpression(string $sBooleanExpr): bool {}
+    }
+}
+
+namespace Combodo\iTop\Setup\ModuleDependency {
+    class DependencyExpression
+    {
+        public static function GetPhpExpressionEvaluator(): \Combodo\iTop\PhpParser\Evaluation\PhpExpressionEvaluator {}
+    }
+}
+
+namespace {
+    const APPROOT = '/var/www/html/';
+    const ROOT_MODULE = '_Root_';
+    const DATAMODEL_MODULE = 'datamodel';
+
+    /** @return array<string, mixed> */
+    function GetModulesInfo(): array {}
+
+    class CoreException extends \Exception {}
+    class OQLException extends CoreException {}
+
+    class Config
+    {
+        public function __construct(?string $sConfigFile = null, bool $bLoadConfig = true) {}
+        public function Get(string $sPropCode): mixed {}
+    }
+
+    class utils
+    {
+        public static function GetConfigFilePath(?string $sEnvironment = null): string {}
+    }
+
+    abstract class DBObject
+    {
+        public function Get(string $sAttCode): mixed {}
+        public function GetKey(): int|string {}
+        /** @throws CoreException */
+        public function DBInsert(): int {}
+        /** @throws CoreException */
+        public function DBUpdate(): int {}
+        public function Reload(): void {}
+        public function Set(string $sAttCode, mixed $value): void {}
+        public function IsModified(): bool {}
+    }
+
+    abstract class CMDBObject extends DBObject
+    {
+        /** @return ($bAutoCreate is true ? CMDBChange : CMDBChange|null) */
+        public static function GetCurrentChange(bool $bAutoCreate = true): ?CMDBChange {}
+    }
+
+    abstract class CMDBChange extends DBObject {}
+
+    class MetaModel
+    {
+        /** @param array<string, mixed>|null $aValues */
+        public static function NewObject(string $sClass, ?array $aValues = null): DBObject {}
+        /**
+         * @param array<string, mixed>|null $aModifierProperties
+         * @return ($bMustBeFound is true ? DBObject : DBObject|null)
+         */
+        public static function GetObject(
+            string $sClass,
+            int|string $iKey,
+            bool $bMustBeFound = true,
+            bool $bAllowAllData = false,
+            ?array $aModifierProperties = null
+        ): ?DBObject {}
+        public static function GetConfig(): Config {}
+        public static function IsValidAttCode(string $sClass, string $sAttCode): bool {}
+        public static function IsValidClass(string $sClass): bool {}
+        /** @return array<array-key, mixed> */
+        public static function GetZListItems(string $sClass, string $sListCode): array {}
+        /**
+         * @param array<array-key, mixed> $aList
+         * @return list<string>
+         */
+        public static function FlattenZList(array $aList): array {}
+        public static function GetAttributeDef(string $sClass, string $sAttCode): AttributeDefinition {}
+        public static function DBCreate(?callable $aCallback = null): void {}
+    }
+
+    abstract class AttributeDefinition
+    {
+        public function IsNull(mixed $value): bool {}
+    }
+
+    abstract class ModelReflection {}
+
+    abstract class DBSearch
+    {
+        /**
+         * @param array<string, mixed>|null $aParams
+         * @return ($sQuery is non-falsy-string ? DBSearch : DBSearch|null)
+         * @throws OQLException
+         */
+        public static function FromOQL(
+            string $sQuery,
+            ?array $aParams = null,
+            ?ModelReflection $oMetaModel = null
+        ): ?DBSearch {}
+    }
+
+    class DBObjectSearch extends DBSearch
+    {
+        public function __construct(string $sClass, ?string $sClassAlias = null) {}
+        public function AddCondition(
+            string $sFilterCode,
+            mixed $value,
+            ?string $sOpCode = null,
+            bool $bParseSearchString = false
+        ): void {}
+    }
+
+    class DBObjectSet
+    {
+        /**
+         * @param array<string, bool> $aOrderBy
+         * @param array<string, mixed> $aArgs
+         */
+        public function __construct(DBSearch $oFilter, array $aOrderBy = [], array $aArgs = []) {}
+        public function Fetch(string $sRequestedClassAlias = ''): DBObject|false {}
+        public function Count(): int {}
+    }
+
+    class XMLDataLoader
+    {
+        public function StartSession(CMDBChange $oChange): void {}
+        public function EndSession(bool $bStrict = false): bool {}
+        public function GetCountCreated(): int {}
+        public function LoadFile(string $sFilePath, bool $bUpdateKeyCacheOnly = false, bool $bSearch = false): void {}
+    }
+
+    class iTopExtension
+    {
+        public string $sSourceDir;
+        public string $sCode;
+
+        /** @var array<string, string> */
+        public array $aModuleVersion;
+    }
+
+    class iTopExtensionsMap
+    {
+        /** @param list<string> $aExtraDirs */
+        public static function GetExtensionsMap(
+            string $sFromEnvironment = 'production',
+            array $aExtraDirs = [],
+            ?string $sAppRootForTests = null
+        ): self {}
+        /** @return array<array-key, string> */
+        public function GetScannedModulesRootDirs(): array {}
+        /** @return array<string, iTopExtension> */
+        public function GetAllExtensions(): array {}
+        /** @return array<array-key, string>|false */
+        public function GetChoicesFromDatabase(Config $oConfig): array|false {}
+    }
+
+    class ModuleInstallationRepository
+    {
+        public static function GetInstance(): self {}
+        /** @return array<string, array{version: string, ...}> */
+        public function ReadComputeInstalledModules(?Config $oConfig): array {}
+    }
+
+    class SetupInfo
+    {
+        /** @param array<string, mixed> $aModules */
+        public static function SetSelectedModules(array $aModules): void {}
+    }
+
+    class ModelFactory
+    {
+        /**
+         * @param array<array-key, string> $aRootDirs
+         * @param array<string, mixed> $aRootNodeExtensions
+         */
+        public function __construct(array $aRootDirs, array $aRootNodeExtensions = []) {}
+        /** @return array<string, MFModule> */
+        public function FindModules(): array {}
+    }
+
+    class MFModule
+    {
+        public function GetName(): string {}
+        public function GetVersion(): string {}
+        public function GetAutoSelect(): string {}
+    }
+
+    class RunTimeEnvironment
+    {
+        public function __construct(string $sEnvironment = 'production', bool $bAutoCommit = true) {}
+        /**
+         * @param array<array-key, string> $aSelectedExtensionCodes
+         * @param array<array-key, string> $aRemovedExtensionCodes
+         * @param list<string> $aSelectedModules
+         * @return list<string>
+         */
+        public function DoCompile(
+            array $aSelectedExtensionCodes,
+            array $aRemovedExtensionCodes,
+            array $aSelectedModules,
+            bool $bUseSymbolicLinks = false
+        ): array {}
+        public function InitDataModel(Config $oConfig, bool $bModelOnly = true, bool $bUseCache = false): void {}
+    }
+}

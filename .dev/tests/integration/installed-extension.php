@@ -1,13 +1,11 @@
 <?php
 
 /**
- * Verify IONOS Cloud attributes, provider samples and their native iTop behavior in the disposable installation.
+ * Run the installed IONOS model checks against the isolated iTop database.
  *
  * @copyright   Copyright (C) 2026 Björn Rudner
  * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
  */
-
-// The environment dispatcher starts this file in a separate PHP process.
 
 declare(strict_types=1);
 
@@ -24,7 +22,11 @@ TestDatabaseGuard::AssertIsolated(
     (string) getenv('ITOP_TEST_DB_NAME'),
     (string) getenv('ITOP_TEST_DB_USER')
 );
-$root = '/var/www/html/';
+$root = realpath('/var/www/html');
+if ($root === false) {
+    throw new RuntimeException('The installed iTop test runtime is unavailable.');
+}
+$root .= '/';
 require $root.'approot.inc.php';
 require_once $root.'core/config.class.inc.php';
 $config = new Config($root.'conf/production/config-itop.php');

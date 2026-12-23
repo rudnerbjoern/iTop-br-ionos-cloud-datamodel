@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Install the persistent acceptance instance using the upstream Provider/ITIL profile.
+ * Install the persistent local preview with the iTop Provider and ITIL modules.
  *
  * @copyright   Copyright (C) 2026 Björn Rudner
  * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -56,7 +56,7 @@ try {
     // Never let the upstream installer operate on an existing schema.
     $connection = new mysqli('db', 'itop', (string) getenv('ITOP_DB_PASSWORD'), (string) getenv('ITOP_DB_NAME'));
     $tables = $connection->query('SHOW TABLES');
-    if ($tables === false || $tables->num_rows !== 0) {
+    if (!$tables instanceof mysqli_result || $tables->num_rows !== 0) {
         throw new RuntimeException('Database is not empty. Refusing automatic installation.');
     }
     $connection->close();
@@ -87,7 +87,11 @@ try {
     unset($parameters->selected_extensions);
     $selected = $parameters->addChild('selected_extensions');
     $selected->addAttribute('type', 'array');
-    $profile = json_decode(file_get_contents('/opt/installation-profile.json'), true, 512, JSON_THROW_ON_ERROR);
+    $profileJson = file_get_contents('/opt/installation-profile.json');
+    if ($profileJson === false) {
+        throw new RuntimeException('Cannot read the preview installation profile.');
+    }
+    $profile = json_decode($profileJson, true, 512, JSON_THROW_ON_ERROR);
     foreach ($profile['choices'] as $choice) {
         $selected->addChild('extension', $choice);
     }

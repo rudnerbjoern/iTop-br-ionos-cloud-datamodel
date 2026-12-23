@@ -2,7 +2,7 @@
 
 Use PHP 8.3 with DOM and SimpleXML, Composer 2.11.4, Git Bash or Bash, Node 26, npm 12.2.3 and xmllint with strict namespace support. Install Gitleaks 8.30.1 on the Git executable path. Check `git config --get core.hooksPath` before setting `git config --local core.hooksPath .githooks`. Preserve any existing hooks by integrating the staged scan instead of replacing their directory.
 
-For native checks, set `ITOP_SCHEMA_DIR` to a local checkout of [iTop schemas](https://github.com/rudnerbjoern/iTop-schema/tree/4647cf294e76dc7302a7f80754b3d70c6306c29e) at that revision. The default is `.tmp/schemas`. Both `extension.xsd` and `3.3/itop_design.xsd` are required. The tests read their local copies offline.
+For native checks, set `ITOP_SCHEMA_DIR` to a local checkout of [iTop schemas](https://github.com/rudnerbjoern/iTop-schema/tree/4647cf294e76dc7302a7f80754b3d70c6306c29e) at that revision. The default is `.tmp/schemas`. Include the descriptor and 3.3 design schemas with all their local dependencies. The tests read their local copies offline.
 
 ## Local verification
 
@@ -11,6 +11,7 @@ In Bash at the repository root, install the locked dependencies and run the same
 ```bash
 composer install --no-interaction --prefer-dist --no-progress
 npm ci --include=dev --ignore-scripts --no-audit --no-fund
+composer validate --no-check-publish --check-lock
 composer lint
 composer lint:json
 composer cs:check
@@ -19,6 +20,8 @@ for file in br-*/dictionaries/en.dict.*.php; do
     composer check:dictionaries -- "$file" "${file/en.dict./de.dict.}"
 done
 composer test
+composer sbom
+composer test:sbom
 node --test .dev/ci/release.test.mjs
 npm run lint:md
 npm run lint:spelling
@@ -28,7 +31,10 @@ for kind in js css scss; do
     npm run "format:$kind:check"
 done
 npm run format:xml:check
-npm run lint:xml -- extension.xml br-*/datamodel.*.xml br-*/data/*.xml
+npm run lint:xml -- extension.xml br-*/datamodel.*.xml br-*/data/*.xml phpcs.xml.dist phpunit.xml.dist
+npm run validate:xml:xsd -- vendor/squizlabs/php_codesniffer/phpcs.xsd --nonet phpcs.xml.dist
+npm run validate:xml:xsd -- vendor/phpunit/phpunit/phpunit.xsd --nonet phpunit.xml.dist
+ITOP_SCHEMA_DIR=${ITOP_SCHEMA_DIR:-.tmp/schemas}
 npm run validate:xml:xsd -- "$ITOP_SCHEMA_DIR/extension.xsd" --nonet extension.xml
 npm run validate:xml:xsd -- "$ITOP_SCHEMA_DIR/3.3/itop_design.xsd" --nonet --path "$ITOP_SCHEMA_DIR/3.3" br-*/datamodel.*.xml
 bash .dev/ci/verify.sh audit-composer
@@ -56,7 +62,7 @@ The [PR labeler](../../.github/workflows/pr-labeler.yml) reads branch metadata f
 
 Require `PR checks` on `main`. Permit tag creation by the publishing job and prevent changes or deletion of release tags. Enable immutable releases.
 
-The [release workflow](../../.github/workflows/release.yml) verifies the merged PR, successful `CI / PR checks`, release branch and bundle version. It reruns CI on the exact merge commit. Only the publishing job receives write access. It creates the annotated `vX.Y.Z` tag locally and verifies `br-ionos-cloud-datamodel-X.Y.Z.zip` and its SHA-256 checksum before pushing the tag. GitHub combines the installation instructions with the generated notes.
+The [release workflow](../../.github/workflows/release.yml) verifies the merged PR, successful `CI / PR checks`, release branch and bundle version. It reruns CI on the exact merge commit. Only the publishing job receives write access. It creates the annotated `vX.Y.Z` tag locally and verifies `br-ionos-cloud-datamodel-X.Y.Z.zip`, its SHA-256 checksum and the separate CycloneDX 1.7 JSON inventory before pushing the tag. GitHub combines the installation instructions with the generated notes.
 
 Retry an interrupted run or dispatch the workflow from `main` with the merged PR number (`request`) and full merge SHA (`commit`). A retry preserves matching uploads and replaces only incomplete uploads in a draft. Conflicting assets or tags stop publication.
 
@@ -64,7 +70,7 @@ To verify an existing annotated tag locally on Linux, run `bash .dev/ci/package-
 
 ## Provider regression tests
 
-`composer test` runs `ProjectNative`, `ProjectUnit` and `HandbookCodingStandards`. The checks under `native/` cover registration, dictionaries, model fields, provider locations, XML validation and release preparation. The sample XML is data and has no model schema. Use the [release guide](../../scripts/README.md) for the branch and package checks.
+`composer test` runs the PHPUnit 12.5 suites `HandbookCodingStandards`, `Native` and `Unit`. Each writes a JUnit report under `build/junit/`. Use `composer test:native` or `composer test:unit` for focused checks. With a coverage driver enabled, `composer test:coverage` produces a Clover report. The checks under `native/` cover registration, dictionaries, model fields, provider locations, XML validation and release preparation. The sample XML is data and has no model schema. Use the [release guide](../../scripts/README.md) for the branch and package checks.
 
 ## Installed model
 

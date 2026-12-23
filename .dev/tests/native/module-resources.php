@@ -33,7 +33,11 @@ function VerifyDictionaryKeys(string $sDirectory): void
         $keys[$language] = [];
         $previous = null;
         // PHP overwrites duplicate array keys at runtime. Inspect the literal keys before evaluation.
-        foreach (PhpToken::tokenize(file_get_contents($path), TOKEN_PARSE) as $token) {
+        $source = file_get_contents($path);
+        if ($source === false) {
+            throw new RuntimeException("Cannot read dictionary $path");
+        }
+        foreach (PhpToken::tokenize($source, TOKEN_PARSE) as $token) {
             if ($token->isIgnorable()) {
                 continue;
             }
@@ -79,7 +83,11 @@ function VerifyDictionaryKeys(string $sDirectory): void
 function VerifyClassIcons(string $sDirectory, SimpleXMLElement $model): void
 {
     $module = basename($sDirectory);
-    foreach ($model->xpath('/itop_design/classes/class[@_delta="define" or properties/style/icon]') as $class) {
+    $classes = $model->xpath('/itop_design/classes/class[@_delta="define" or properties/style/icon]');
+    if (!is_array($classes)) {
+        throw new RuntimeException('Cannot inspect class icons.');
+    }
+    foreach ($classes as $class) {
         $icon = trim((string) $class->properties->style->icon);
         if ($icon === '') {
             throw new RuntimeException("$module: missing class icon declaration for {$class['id']}");

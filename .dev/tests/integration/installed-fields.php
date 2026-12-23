@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace BR\IonosCloud\Datamodel\Tests;
 
+use CoreException;
 use MetaModel;
 use RuntimeException;
 
@@ -18,6 +19,7 @@ use RuntimeException;
  * Verify provider attributes after iTop has compiled the neutral and IONOS models.
  *
  * @param int $iProviderId Installed sample provider used to own the test Cloud.
+ * @throws CoreException When iTop rejects a fixture write.
  * @throws RuntimeException When a compiled form, default or persisted value differs from the contract.
  */
 function CheckInstalledProviderFields(int $iProviderId): void

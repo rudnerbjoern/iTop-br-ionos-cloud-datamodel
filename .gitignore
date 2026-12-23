@@ -58,3 +58,4 @@ backups/
 *.zip
 vendor/
 dist/
+/build/

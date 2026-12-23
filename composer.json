@@ -3,7 +3,8 @@
         "squizlabs/php_codesniffer": "4.0.4",
         "slevomat/coding-standard": "8.32.0",
         "php-parallel-lint/php-parallel-lint": "1.4.0",
-        "phpstan/phpstan": "2.4.0"
+        "phpstan/phpstan": "2.4.0",
+        "phpunit/phpunit": "~12.5.0"
     },
     "config": {
         "allow-plugins": {
@@ -15,10 +16,18 @@
         "lint:json": "bash .dev/ci/verify.sh json",
         "cs:check": "phpcs --standard=phpcs.xml.dist",
         "cs:fix": "phpcbf --standard=phpcs.xml.dist",
-        "analyse": "phpstan analyse",
+        "analyse": "phpstan analyse --memory-limit=1G",
         "check:dictionaries": "@php .dev/tests/handbook/check-dictionaries.php",
-        "test": "@php .dev/tests/run.php",
-        "test:native": "@php .dev/tests/run.php ProjectNative ProjectUnit",
-        "test:integration": "@php .dev/tests/run.php ProjectIntegration"
+        "test": [
+            "phpunit --testsuite HandbookCodingStandards --log-junit build/junit/handbook.xml",
+            "@test:native",
+            "@test:unit"
+        ],
+        "test:native": "phpunit --testsuite Native --log-junit build/junit/native.xml",
+        "sbom": "bash scripts/sbom.sh",
+        "test:sbom": "bash scripts/sbom.sh --test",
+        "test:integration": "phpunit --testsuite Integration --log-junit build/junit/integration.xml",
+        "test:unit": "phpunit --testsuite Unit --log-junit build/junit/unit.xml",
+        "test:coverage": "phpunit --testsuite Native,Unit --fail-on-warning --coverage-text --coverage-clover build/coverage/clover.xml"
     }
 }

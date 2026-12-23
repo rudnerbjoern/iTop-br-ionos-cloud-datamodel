@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Refresh the installed cloud data model in the local iTop preview.
+ * Recompile or upgrade the installed cloud data model in the local iTop preview.
  *
  * @copyright   Copyright (C) 2026 Björn Rudner
  * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -9,9 +9,13 @@
 
 declare(strict_types=1);
 
-require '/var/www/html/approot.inc.php';
-require_once APPROOT.'application/utils.inc.php';
-require_once APPROOT.'setup/runtimeenv.class.inc.php';
+$root = realpath('/var/www/html');
+if ($root === false) {
+    throw new RuntimeException('The local iTop preview is unavailable.');
+}
+require $root.'/approot.inc.php';
+require_once $root.'/application/utils.inc.php';
+require_once $root.'/setup/runtimeenv.class.inc.php';
 
 $configFile = utils::GetConfigFilePath('production');
 $config = new Config($configFile);
@@ -47,7 +51,7 @@ foreach ($installed as $name => $info) {
     }
     $upgrade = $upgrade || $versions[$name] !== $info['version'];
 }
-$choices = $map->GetChoicesFromDatabase($config);
+$choices = $map->GetChoicesFromDatabase($config) ?: [];
 foreach ($map->GetAllExtensions() as $extension) {
     if (
         str_starts_with($extension->sSourceDir, APPROOT.'extensions/')
@@ -69,6 +73,9 @@ if (!$upgrade) {
 
 $setup = APPROOT.'setup/unattended-install/';
 $params = simplexml_load_file($setup.'xml_setup/upgrade.xml');
+if ($params === false) {
+    throw new RuntimeException('Missing upstream upgrade template.');
+}
 unset($params->selected_modules, $params->selected_extensions);
 foreach (['selected_modules' => array_keys($selectedModules), 'selected_extensions' => $choices] as $key => $items) {
     $list = $params->addChild($key);
@@ -82,17 +89,28 @@ $params->sample_data = '0';
 $params->previous_configuration_file = $configFile;
 $file = tempnam('/initialize-artifacts', 'upgrade-params-');
 $log = tempnam('/initialize-artifacts', 'upgrade-log-');
+if ($file === false || $log === false) {
+    throw new RuntimeException('Cannot create preview upgrade artifacts.');
+}
 $mode = fileperms($configFile) & 0777;
 try {
     if (!$params->asXML($file) || !chmod($configFile, $mode | 0200)) {
         throw new RuntimeException('Cannot prepare unattended preview upgrade.');
     }
-    $child = proc_open(
-        [PHP_BINARY, $setup.'unattended-install.php', '--param-file='.$file, '--use_itop_config'],
-        [0 => ['file', '/dev/null', 'r'], 1 => ['file', $log, 'w'], 2 => ['redirect', 1]],
-        $pipes,
-        APPROOT
-    );
+    $output = fopen($log, 'w');
+    if ($output === false) {
+        throw new RuntimeException('Cannot open the preview upgrade log.');
+    }
+    try {
+        $child = proc_open(
+            [PHP_BINARY, $setup.'unattended-install.php', '--param-file='.$file, '--use_itop_config'],
+            [0 => ['file', '/dev/null', 'r'], 1 => $output, 2 => $output],
+            $pipes,
+            APPROOT
+        );
+    } finally {
+        fclose($output);
+    }
     if (!is_resource($child) || proc_close($child) !== 0) {
         throw new RuntimeException('Upgrade failed. Inspect .tmp/cloud-preview/initialize/'.basename($log));
     }

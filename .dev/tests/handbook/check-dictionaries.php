@@ -1,12 +1,14 @@
 <?php
 
+/** Compare paired language registrations and numbered placeholders. */
+
 declare(strict_types=1);
 
 /**
  * Collects one owned language file in an isolated CLI process.
- * @since 0.0.0-draft
+ * @since 0.4.0
  */
-final class Dict
+final class DictionaryCapture
 {
     private static string $sExpectedLocale;
     /** @var array<string, string> */
@@ -122,7 +124,9 @@ function CheckGrouping(array $aEntries): void
     }
 }
 
-if ($argc < 3 || ($argc - 1) % 2 !== 0) {
+class_alias(DictionaryCapture::class, 'Dict');
+
+if (!isset($argc, $argv) || $argc < 3 || ($argc - 1) % 2 !== 0) {
     fwrite(STDERR, "Supply the English and German file paths for each module, in pairs.\n");
     exit(1);
 }
@@ -132,7 +136,7 @@ try {
     for ($i = 1; $i < $argc; $i += 2) {
         $aPair = [];
         foreach (['EN US' => $argv[$i], 'DE DE' => $argv[$i + 1]] as $sLocale => $sFile) {
-            $aEntries = Dict::ReadFile($sFile, $sLocale);
+            $aEntries = DictionaryCapture::ReadFile($sFile, $sLocale);
             CheckGrouping($aEntries);
             if ($aEntries === []) {
                 fwrite(STDERR, "Review empty dictionary contribution in {$sFile}.\n");

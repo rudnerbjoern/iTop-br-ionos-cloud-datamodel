@@ -12,9 +12,11 @@ declare(strict_types=1);
 namespace BR\IonosCloud\Datamodel\Tests;
 
 use CMDBObject;
+use CoreException;
 use DBObjectSearch;
 use DBObjectSet;
 use MetaModel;
+use OQLException;
 use RuntimeException;
 use XMLDataLoader;
 
@@ -23,16 +25,18 @@ use XMLDataLoader;
  *
  * @param string $sSamplePath Provider sample installed by iTop Setup.
  * @return array{int,array<string,int>} Database IDs of the provider and its locations.
+ * @throws OQLException When iTop rejects the provider or location query.
  * @throws RuntimeException When setup produced missing, unexpected or duplicate records.
  */
 function SampleKeys(string $sSamplePath): array
 {
     $filter = DBObjectSearch::FromOQL("SELECT Organization WHERE name = 'IONOS' AND code = 'IONOS'");
     $organizations = new DBObjectSet($filter);
-    if ($organizations->Count() !== 1) {
+    $organization = $organizations->Fetch();
+    if ($organizations->Count() !== 1 || $organization === false) {
         throw new RuntimeException('Expected one sample provider after setup.');
     }
-    $providerId = (int) $organizations->Fetch()->GetKey();
+    $providerId = (int) $organization->GetKey();
     $filter = DBObjectSearch::FromOQL('SELECT Location WHERE org_id = :provider');
     $locations = new DBObjectSet($filter, [], ['provider' => $providerId]);
     $sample = simplexml_load_file($sSamplePath);
@@ -64,6 +68,7 @@ function SampleKeys(string $sSamplePath): array
  * @param string $sSamplePath Sample to reload through iTop.
  * @param int $iProviderId Original provider ID.
  * @param array<string,int> $aLocationIds Original location IDs keyed by API code.
+ * @throws CoreException When iTop rejects a fixture write or an installed-model query.
  * @throws RuntimeException When reloading changes an identity or overwrites local data.
  */
 function CheckLocationReload(string $sSamplePath, int $iProviderId, array $aLocationIds): void

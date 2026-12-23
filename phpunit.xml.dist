@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+    bootstrap="vendor/autoload.php"
+    defaultTestSuite="Native"
+    cacheResult="false"
+    failOnEmptyTestSuite="true"
+    failOnSkipped="true"
+    failOnIncomplete="true"
+    failOnRisky="true">
+    <testsuites>
+        <testsuite name="HandbookCodingStandards">
+            <directory suffix="Test.php">.dev/tests/handbook</directory>
+        </testsuite>
+        <testsuite name="Native">
+            <directory suffix="Test.php">.dev/tests/native</directory>
+            <exclude>.dev/tests/native/packaging</exclude>
+        </testsuite>
+        <testsuite name="Unit">
+            <directory suffix="Test.php">.dev/tests/unit</directory>
+        </testsuite>
+        <testsuite name="SBOM">
+            <directory suffix="Test.php">.dev/tests/native/packaging</directory>
+        </testsuite>
+        <testsuite name="Integration">
+            <directory suffix="Test.php">.dev/tests/integration</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <file>br-ionos-cloud-datamodel/module.br-ionos-cloud-datamodel.php</file>
+        </include>
+    </source>
+</phpunit>

@@ -1,5 +1,7 @@
 <?php
 
+/** Enforce strict comparison in array search calls. */
+
 declare(strict_types=1);
 
 namespace ExtensionStandard\Sniffs\Functions;
@@ -8,7 +10,11 @@ use PHP_CodeSniffer\Files\File;
 use SlevomatCodingStandard\Helpers\TokenHelper;
 use SlevomatCodingStandard\Sniffs\Functions\StrictCallSniff;
 
-/** @since 0.0.0-draft */
+/**
+ * Require strict comparison when searching arrays with the native PHP functions.
+ *
+ * @since 0.4.0
+ */
 final class StrictSearchSniff extends StrictCallSniff
 {
     #[\Override]
